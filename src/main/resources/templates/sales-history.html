@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lịch sử bán hàng — Lapstore</title>
+  <link rel="stylesheet" th:href="@{/css/lapstore.css}">
+</head>
+<body>
+<div class="app-shell">
+  <div th:replace="~{fragments/layout :: sidebar(${activeMenu})}"></div>
+  <div class="main-wrap">
+    <div th:replace="~{fragments/layout :: topbar}"></div>
+    <main class="page-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Lịch sử bán hàng</h1>
+          <p class="page-desc">Tra cứu và đối chiếu các hóa đơn đã lập (chế độ chỉ đọc, không chỉnh sửa)</p>
+        </div>
+      </div>
+      <div th:replace="~{fragments/layout :: alerts}"></div>
+
+      <div class="card">
+        <div class="card-body">
+          <form th:action="@{/sales/history}" method="get" class="form-grid" style="grid-template-columns:1.8fr 1fr 1fr auto;">
+            <div class="form-group">
+              <label class="form-label">Mã hóa đơn / Khách hàng</label>
+              <div class="input-icon-wrap">
+                <span class="input-icon-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                </span>
+                <input type="text" name="keyword" class="form-control has-left" th:value="${keyword}" placeholder="VD: HD0001, Nguyễn Văn Minh, 0912...">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Từ ngày</label>
+              <input type="date" name="fromDate" class="form-control" th:value="${fromDate}">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Đến ngày</label>
+              <input type="date" name="toDate" class="form-control" th:value="${toDate}">
+            </div>
+            <div class="form-actions">
+              <a th:href="@{/sales/history}" class="btn-outline">Đặt lại</a>
+              <button type="submit" class="btn-primary">Tìm kiếm</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span>Danh sách hóa đơn</span>
+          <span class="badge badge-blue" th:text="${#lists.size(invoices) + ' hóa đơn'}"></span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Mã HĐ</th>
+                <th>Ngày bán</th>
+                <th>Khách hàng</th>
+                <th>Nhân viên lập</th>
+                <th class="text-right">Tổng tiền</th>
+                <th class="text-center">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:if="${#lists.isEmpty(invoices)}">
+                <td colspan="6">
+                  <div class="empty-state">
+                    <div>Không tìm thấy hóa đơn phù hợp với điều kiện lọc.</div>
+                  </div>
+                </td>
+              </tr>
+              <tr th:each="inv : ${invoices}">
+                <td class="mono" style="font-weight:700;" th:text="${inv.invoiceCode}"></td>
+                <td class="mono" th:text="${#temporals.format(inv.soldAt, 'dd/MM/yyyy HH:mm')}"></td>
+                <td>
+                  <div style="font-weight:600;" th:text="${inv.customer.fullName}"></div>
+                  <div class="mono" style="font-size:12.5px;" th:text="${inv.customer.phone}"></div>
+                </td>
+                <td th:text="${inv.soldBy.fullName}"></td>
+                <td class="num" style="font-weight:700;" th:text="${#numbers.formatDecimal(inv.totalAmount, 0, 'POINT', 0, 'COMMA') + ' VNĐ'}"></td>
+                <td class="text-center">
+                  <a class="action-btn action-edit" th:href="@{/sales/history/{id}(id=${inv.id})}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <span>Chi tiết</span>
+                  </a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>
