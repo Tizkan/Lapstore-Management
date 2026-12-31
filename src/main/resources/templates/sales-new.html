@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lập hóa đơn bán hàng — Lapstore</title>
+  <link rel="stylesheet" th:href="@{/css/lapstore.css}">
+</head>
+<body>
+<div class="app-shell">
+  <div th:replace="~{fragments/layout :: sidebar(${activeMenu})}"></div>
+  <div class="main-wrap">
+    <div th:replace="~{fragments/layout :: topbar}"></div>
+    <main class="page-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Lập hóa đơn bán hàng</h1>
+          <p class="page-desc">Tạo hóa đơn bán tại quầy, tự động kiểm tra tồn kho và ghi nhận thời hạn bảo hành</p>
+        </div>
+      </div>
+      <div th:replace="~{fragments/layout :: alerts}"></div>
+
+      <form id="invoiceForm" th:action="@{/sales/invoices}" method="post" onsubmit="return validateBeforeSubmit()">
+        <div class="card">
+          <div class="card-header">Thông tin khách hàng</div>
+          <div class="card-body">
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label">Họ tên khách hàng</label>
+                <input type="text" name="customerName" class="form-control" placeholder="VD: Nguyễn Văn Minh" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Số điện thoại (10–11 chữ số)</label>
+                <input type="text" name="customerPhone" class="form-control" pattern="[0-9]{10,11}" placeholder="VD: 0912345678" required>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span>Thêm sản phẩm</span>
+            <span id="liveStockBadge" class="badge badge-solid-green">Tồn kho còn: --</span>
+          </div>
+          <div class="card-body">
+            <div id="stockWarn" class="alert alert-error" style="display:none;"></div>
+            <div class="form-grid" style="grid-template-columns:2.6fr 0.75fr auto;">
+              <div class="form-group">
+                <label class="form-label">Chọn sản phẩm</label>
+                <select id="productSelect" class="form-control" onchange="updateStockBadge()">
+                  <option th:each="s : ${stockItems}"
+                          th:value="${s.product.id}"
+                          th:data-code="${s.product.code}"
+                          th:data-name="${s.product.name}"
+                          th:data-price="${s.product.sellingPrice}"
+                          th:data-stock="${s.quantityOnHand}"
+                          th:data-warranty="${s.product.warrantyMonths}"
+                          th:text="${s.product.code + ' — ' + s.product.name + ' (' + #numbers.formatDecimal(s.product.sellingPrice, 0, 'POINT', 0, 'COMMA') + ' VNĐ)'}"></option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Số lượng</label>
+                <input id="qtyInput" type="number" class="form-control" min="1" value="1"
+                       onkeydown="if(event.key==='Enter'){event.preventDefault();addLineItem();}">
+              </div>
+              <button type="button" class="btn-primary" onclick="addLineItem()">+ Thêm vào hóa đơn</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span>Chi tiết hóa đơn</span>
+            <span id="itemCountBadge" class="badge badge-blue">0 sản phẩm</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Sản phẩm</th>
+                  <th class="text-center">Số lượng</th>
+                  <th class="text-right">Đơn giá</th>
+                  <th class="text-right">Thành tiền</th>
+                  <th class="text-center">Bảo hành</th>
+                  <th class="text-center">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="cartBody">
+                <tr>
+                  <td colspan="6">
+                    <div class="empty-state" style="padding:26px 16px;">
+                      <div>Chưa có sản phẩm nào trong hóa đơn. Hãy chọn sản phẩm ở khung trên rồi bấm <strong>+ Thêm vào hóa đơn</strong>.</div>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card-footer">
+            <div style="font-size:18px;font-weight:700;">
+              Tổng tiền: <span id="grandTotal" class="num" style="color:#0284c7;margin-left:6px;">0 VNĐ</span>
+            </div>
+            <div class="form-actions">
+              <a th:href="@{/sales/new}" class="btn-outline">Hủy</a>
+              <button type="submit" class="btn-primary">Xác nhận lập hóa đơn</button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </main>
+  </div>
+</div>
+
+<script th:src="@{/js/sales-invoice.js}"></script>
+</body>
+</html>
