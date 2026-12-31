@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tra cứu bảo hành — Lapstore</title>
+  <link rel="stylesheet" th:href="@{/css/lapstore.css}">
+</head>
+<body>
+<div class="app-shell">
+  <div th:replace="~{fragments/layout :: sidebar(${activeMenu})}"></div>
+  <div class="main-wrap">
+    <div th:replace="~{fragments/layout :: topbar}"></div>
+    <main class="page-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Tra cứu bảo hành</h1>
+          <p class="page-desc">Kiểm tra nhanh tình trạng còn hay hết thời hạn bảo hành theo hóa đơn, khách hàng hoặc sản phẩm</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <form th:action="@{/warranties}" method="get" style="display:flex;gap:12px;align-items:center;">
+            <div class="input-icon-wrap" style="flex:1;">
+              <span class="input-icon-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+              </span>
+              <input type="text" name="q" class="form-control has-left" th:value="${query}"
+                     placeholder="Nhập mã hóa đơn (VD: HD0001), tên/SĐT khách hàng hoặc mã sản phẩm...">
+            </div>
+            <a th:if="${!#strings.isEmpty(query)}" th:href="@{/warranties}" class="btn-outline">Đặt lại</a>
+            <button type="submit" class="btn-primary">Tra cứu</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span>Kết quả tra cứu bảo hành</span>
+          <span class="badge badge-blue" th:text="${#lists.size(warranties) + ' bản ghi'}"></span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Mã HĐ</th>
+                <th>Khách hàng (SĐT)</th>
+                <th>Sản phẩm</th>
+                <th class="text-center">Ngày bán</th>
+                <th class="text-center">Hạn bảo hành</th>
+                <th class="text-center">Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:if="${#lists.isEmpty(warranties)}">
+                <td colspan="6">
+                  <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    <div>Không tìm thấy bản ghi bảo hành phù hợp với tiêu chí tra cứu.</div>
+                  </div>
+                </td>
+              </tr>
+              <tr th:each="w : ${warranties}">
+                <td class="mono" style="font-weight:700;" th:text="${w.invoiceCode}"></td>
+                <td>
+                  <div style="font-weight:600;" th:text="${w.customerName}"></div>
+                  <div class="mono" style="font-size:12.5px;" th:text="${w.customerPhone}"></div>
+                </td>
+                <td>
+                  <div style="font-weight:500;" th:text="${w.productName}"></div>
+                  <div class="mono" style="font-size:12px;" th:text="${w.productCode + ' • ' + w.warrantyMonths + ' tháng'}"></div>
+                </td>
+                <td class="text-center mono" th:text="${#temporals.format(w.startDate, 'dd/MM/yyyy')}"></td>
+                <td class="text-center mono" th:classappend="${w.status.name() == 'EXPIRED'} ? ' text-red'"
+                    th:text="${#temporals.format(w.expiryDate, 'dd/MM/yyyy')}"></td>
+                <td class="text-center">
+                  <span class="badge badge-solid-green" th:if="${w.status.name() == 'VALID'}">Còn bảo hành</span>
+                  <span class="badge badge-red" th:if="${w.status.name() == 'EXPIRED'}">Hết bảo hành</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>
