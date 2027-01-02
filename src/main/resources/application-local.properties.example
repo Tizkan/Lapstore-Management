@@ -1,0 +1,4 @@
+# Sao chep file nay thanh src/main/resources/application-local.properties (da nam trong .gitignore)
+# roi dien tai khoan va mat khau MySQL tren may cua ban:
+spring.datasource.username=root
+spring.datasource.password=123456

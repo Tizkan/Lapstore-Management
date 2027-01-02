@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý hãng sản xuất — Lapstore</title>
+  <link rel="stylesheet" th:href="@{/css/lapstore.css}">
+</head>
+<body>
+<div class="app-shell">
+  <div th:replace="~{fragments/layout :: sidebar(${activeMenu})}"></div>
+  <div class="main-wrap">
+    <div th:replace="~{fragments/layout :: topbar}"></div>
+    <main class="page-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Quản lý hãng sản xuất</h1>
+          <p class="page-desc">Khai báo và quản lý danh mục hãng; hệ thống tự chặn xóa hãng đang có sản phẩm</p>
+        </div>
+      </div>
+      <div th:replace="~{fragments/layout :: alerts}"></div>
+
+      <div class="split-2">
+        <div class="card">
+          <div class="card-header">
+            <span>Danh sách hãng sản xuất</span>
+            <span class="badge badge-blue" th:text="${#lists.size(manufacturers) + ' hãng'}"></span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tên hãng</th>
+                  <th>Mô tả</th>
+                  <th class="text-right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="m : ${manufacturers}">
+                  <td style="font-weight:600;" th:text="${m.name}"></td>
+                  <td class="text-muted" th:text="${m.description}"></td>
+                  <td class="text-right" style="white-space:nowrap;">
+                    <div class="action-group">
+                      <a class="action-btn action-edit" th:href="@{/admin/manufacturers(editId=${m.id})}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                        <span>Sửa</span>
+                      </a>
+                      <form th:action="@{/admin/manufacturers/{id}/delete(id=${m.id})}" method="post" style="display:inline;"
+                            onsubmit="return confirm('Xác nhận xóa hãng sản xuất này?');">
+                        <button type="submit" class="action-btn action-danger">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                          <span>Xóa</span>
+                        </button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="position:sticky;top:84px;">
+          <div class="card-header" th:text="${editManufacturer != null ? 'Cập nhật hãng sản xuất' : 'Thêm hãng sản xuất mới'}"></div>
+          <div class="card-body">
+            <form th:action="${editManufacturer != null ? '/admin/manufacturers/' + editManufacturer.id + '/update' : '/admin/manufacturers'}"
+                  method="post" style="display:flex;flex-direction:column;gap:14px;">
+              <div class="form-group">
+                <label class="form-label">Tên hãng</label>
+                <input type="text" name="name" class="form-control" maxlength="100"
+                       th:value="${editManufacturer != null ? editManufacturer.name : ''}" placeholder="VD: Kingston" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Mô tả</label>
+                <input type="text" name="description" class="form-control" maxlength="255"
+                       th:value="${editManufacturer != null ? editManufacturer.description : ''}" placeholder="VD: Hãng RAM và ổ cứng SSD">
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn-primary" style="flex:1;"
+                        th:text="${editManufacturer != null ? 'Lưu thay đổi' : '+ Thêm hãng'}"></button>
+                <a th:if="${editManufacturer != null}" th:href="@{/admin/manufacturers}" class="btn-outline">Hủy</a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

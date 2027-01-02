@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thống kê — Lapstore</title>
+  <link rel="stylesheet" th:href="@{/css/lapstore.css}">
+</head>
+<body>
+<div class="app-shell">
+  <div th:replace="~{fragments/layout :: sidebar(${activeMenu})}"></div>
+  <div class="main-wrap">
+    <div th:replace="~{fragments/layout :: topbar}"></div>
+    <main class="page-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Thống kê doanh thu, bán chạy và tồn kho</h1>
+          <p class="page-desc">Theo dõi kết quả kinh doanh theo khoảng thời gian, nhóm sản phẩm, hãng và lượng tồn kho hiện tại</p>
+        </div>
+      </div>
+      <div th:replace="~{fragments/layout :: alerts}"></div>
+
+      <div class="tabs">
+        <a class="tab-link" th:classappend="${reportType != 'inventory'} ? ' active'" th:href="@{/admin/reports(type='revenue')}">Doanh thu &amp; Bán chạy</a>
+        <a class="tab-link" th:classappend="${reportType == 'inventory'} ? ' active'" th:href="@{/admin/reports(type='inventory')}">Hàng tồn kho hiện tại</a>
+      </div>
+
+      <th:block th:if="${reportType != 'inventory'}">
+        <div class="card">
+          <div class="card-body">
+            <form th:action="@{/admin/reports}" method="get" class="form-grid" style="grid-template-columns:1fr 1fr auto;">
+              <input type="hidden" name="type" value="revenue">
+              <div class="form-group">
+                <label class="form-label">Từ ngày</label>
+                <input type="date" name="fromDate" class="form-control" th:value="${fromDate}" th:max="${today}" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Đến ngày</label>
+                <input type="date" name="toDate" class="form-control" th:value="${toDate}" th:max="${today}" required>
+              </div>
+              <button type="submit" class="btn-primary">Xem báo cáo</button>
+            </form>
+          </div>
+        </div>
+
+        <th:block th:if="${salesReport != null}">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div>
+                <div class="kpi-label">Tổng doanh thu</div>
+                <div class="kpi-value" style="color:#0284c7;" th:text="${#numbers.formatDecimal(salesReport.totalRevenue, 0, 'POINT', 0, 'COMMA') + ' VNĐ'}"></div>
+              </div>
+              <div class="kpi-icon" style="background:#e0f2fe;color:#0284c7;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div>
+                <div class="kpi-label">Số hóa đơn đã lập</div>
+                <div class="kpi-value" th:text="${salesReport.invoiceCount}"></div>
+              </div>
+              <div class="kpi-icon" style="background:#dcfce7;color:#15803d;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/></svg>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div>
+                <div class="kpi-label">Tổng sản phẩm đã bán</div>
+                <div class="kpi-value" th:text="${salesReport.totalUnitsSold}"></div>
+              </div>
+              <div class="kpi-icon" style="background:#ede9fe;color:#6d28d9;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="split-reports">
+            <div class="card">
+              <div class="card-header">Sản phẩm bán chạy</div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Sản phẩm</th><th class="text-right">SL</th><th class="text-right">Doanh thu</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr th:if="${#lists.isEmpty(salesReport.topProducts)}">
+                      <td colspan="3"><div class="empty-state">Chưa có dữ liệu bán hàng trong khoảng thời gian này.</div></td>
+                    </tr>
+                    <tr th:each="row : ${salesReport.topProducts}">
+                      <td>
+                        <div style="font-weight:600;" th:text="${row.productName}"></div>
+                        <div class="text-muted" style="font-size:12px;" th:text="${row.productCode + ' • ' + row.manufacturerName}"></div>
+                        <div class="bar-track" th:if="${salesReport.totalUnitsSold > 0}">
+                          <div class="bar-fill" th:style="${'width:' + (row.totalQty * 100 / salesReport.totalUnitsSold) + '%'}"></div>
+                        </div>
+                      </td>
+                      <td class="num" style="font-weight:700;" th:text="${row.totalQty}"></td>
+                      <td class="num" style="font-weight:600;" th:text="${#numbers.formatDecimal(row.revenue, 0, 'POINT', 0, 'COMMA') + ' VNĐ'}"></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">Bán chạy theo hãng</div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Hãng</th><th class="text-right">SL</th><th class="text-right">Doanh thu</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr th:if="${#lists.isEmpty(salesReport.topBrands)}">
+                      <td colspan="3"><div class="empty-state">Chưa có dữ liệu.</div></td>
+                    </tr>
+                    <tr th:each="b : ${salesReport.topBrands}">
+                      <td>
+                        <div style="font-weight:600;" th:text="${b.manufacturerName}"></div>
+                        <div class="bar-track" th:if="${salesReport.totalUnitsSold > 0}">
+                          <div class="bar-fill" style="background:#00b87c;" th:styleappend="${';width:' + (b.totalQty * 100 / salesReport.totalUnitsSold) + '%'}"></div>
+                        </div>
+                      </td>
+                      <td class="num" style="font-weight:700;" th:text="${b.totalQty}"></td>
+                      <td class="num" style="font-weight:600;" th:text="${#numbers.formatDecimal(b.revenue, 0, 'POINT', 0, 'COMMA') + ' VNĐ'}"></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </th:block>
+      </th:block>
+
+      <div th:if="${reportType == 'inventory'}" class="card">
+        <div class="card-header">
+          <span>Báo cáo hàng tồn kho hiện tại</span>
+          <span class="badge badge-blue" th:text="${#lists.size(inventoryReport) + ' mặt hàng'}"></span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Mã SP</th><th>Tên sản phẩm</th><th>Loại</th><th>Hãng</th><th class="text-right">Tồn kho</th><th class="text-right">Ngưỡng</th><th class="text-center">Trạng thái</th></tr>
+            </thead>
+            <tbody>
+              <tr th:each="item : ${inventoryReport}">
+                <td class="mono" style="font-weight:600;" th:text="${item.product.code}"></td>
+                <td style="font-weight:600;" th:text="${item.product.name}"></td>
+                <td th:text="${item.product.category.label}"></td>
+                <td th:text="${item.product.manufacturer.name}"></td>
+                <td class="num" th:classappend="${item.lowStock} ? ' text-red'" style="font-weight:700;" th:text="${item.quantityOnHand}"></td>
+                <td class="num text-muted" th:text="${item.lowStockThreshold}"></td>
+                <td class="text-center">
+                  <span class="badge badge-red" th:if="${item.lowStock}">Sắp hết hàng</span>
+                  <span class="badge badge-solid-green" th:unless="${item.lowStock}">Đủ hàng</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<!-- Reusable Sidebar Fragment (Figma-matched 10 items + sticky layout) -->
+<aside class="sidebar" th:fragment="sidebar(activeMenu)">
+  <a class="sidebar-brand" th:href="@{/products/search}">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="6" y="6" width="12" height="12" rx="2"/>
+      <rect x="9" y="9" width="6" height="6" fill="#0284c7"/>
+      <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>
+    </svg>
+    <span>Lapstore</span>
+  </a>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Bán hàng &amp; Tra cứu</div>
+    <a class="nav-item" th:classappend="${activeMenu == 'search'} ? ' active'" th:href="@{/products/search}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <span>Tìm kiếm thông số</span>
+    </a>
+    <a class="nav-item" th:classappend="${activeMenu == 'inventory'} ? ' active'" th:href="@{/inventory}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
+      <span>Tồn kho</span>
+    </a>
+    <a class="nav-item" th:classappend="${activeMenu == 'sales'} ? ' active'" th:href="@{/sales/new}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
+      <span>Lập hóa đơn</span>
+    </a>
+    <a class="nav-item" th:classappend="${activeMenu == 'warranties'} ? ' active'" th:href="@{/warranties}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+      <span>Tra cứu bảo hành</span>
+    </a>
+    <a class="nav-item" th:classappend="${activeMenu == 'history'} ? ' active'" th:href="@{/sales/history}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+      <span>Lịch sử bán hàng</span>
+    </a>
+
+    <th:block sec:authorize="hasRole('ADMIN')">
+      <div class="nav-divider"></div>
+      <div class="nav-section-label">Quản trị cửa hàng</div>
+      <a class="nav-item" th:classappend="${activeMenu == 'manufacturers'} ? ' active'" th:href="@{/admin/manufacturers}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Quản lý hãng</span>
+      </a>
+      <a class="nav-item" th:classappend="${activeMenu == 'products'} ? ' active'" th:href="@{/admin/products}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        <span>Quản lý sản phẩm</span>
+      </a>
+      <a class="nav-item" th:classappend="${activeMenu == 'imports'} ? ' active'" th:href="@{/inventory(tab='import')}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+        <span>Nhập hàng</span>
+      </a>
+      <a class="nav-item" th:classappend="${activeMenu == 'reports'} ? ' active'" th:href="@{/admin/reports}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>
+        <span>Thống kê</span>
+      </a>
+      <a class="nav-item" th:classappend="${activeMenu == 'accounts'} ? ' active'" th:href="@{/admin/accounts}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Quản lý tài khoản</span>
+      </a>
+    </th:block>
+  </nav>
+</aside>
+
+<!-- Reusable Topbar Fragment -->
+<header class="topbar" th:fragment="topbar">
+  <div class="topbar-subtitle">Hệ thống quản lý nội bộ Lapstore</div>
+  <div class="topbar-right">
+    <span class="user-meta" th:if="${currentUser != null}" th:text="${currentUser.fullName}"></span>
+    <span class="role-chip" th:if="${currentUser != null}">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      <span th:text="${currentUser.role.label}">Admin</span>
+    </span>
+    <form th:action="@{/logout}" method="post" style="margin:0;">
+      <button type="submit" class="btn-outline btn-logout">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <span>Đăng xuất</span>
+      </button>
+    </form>
+  </div>
+</header>
+
+<!-- Reusable Flash Alerts -->
+<div th:fragment="alerts">
+  <div class="alert alert-success" th:if="${successMessage}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    <span th:text="${successMessage}"></span>
+  </div>
+  <div class="alert alert-error" th:if="${errorMessage}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <span th:text="${errorMessage}"></span>
+  </div>
+</div>
+
+</body>
+</html>

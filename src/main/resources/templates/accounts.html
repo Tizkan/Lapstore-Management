@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý tài khoản và phân quyền — Lapstore</title>
+  <link rel="stylesheet" th:href="@{/css/lapstore.css}">
+</head>
+<body>
+<div class="app-shell">
+  <div th:replace="~{fragments/layout :: sidebar(${activeMenu})}"></div>
+  <div class="main-wrap">
+    <div th:replace="~{fragments/layout :: topbar}"></div>
+    <main class="page-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Quản lý tài khoản và phân quyền</h1>
+          <p class="page-desc">Admin cấp tài khoản, gán vai trò và khóa hoặc mở khóa quyền truy cập của nhân viên</p>
+        </div>
+        <button type="button" class="btn-primary" onclick="openAccountModal()">+ Tạo tài khoản</button>
+      </div>
+      <div th:replace="~{fragments/layout :: alerts}"></div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Họ tên</th>
+                <th>Tên đăng nhập</th>
+                <th>Vai trò</th>
+                <th>Trạng thái</th>
+                <th class="text-right">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="acc : ${accounts}">
+                <td style="font-weight:600;" th:text="${acc.fullName}"></td>
+                <td class="mono" th:text="${acc.username}"></td>
+                <td>
+                  <span class="badge badge-navy" th:if="${acc.role.name() == 'ADMIN'}">ADMIN</span>
+                  <span class="badge badge-blue" th:if="${acc.role.name() == 'SALES_STAFF'}">SALES_STAFF</span>
+                </td>
+                <td>
+                  <span class="badge badge-mint" th:if="${acc.active}"><span class="badge-dot"></span>Hoạt động</span>
+                  <span class="badge badge-red" th:unless="${acc.active}"><span class="badge-dot"></span>Đã khóa</span>
+                </td>
+                <td class="text-right" style="white-space:nowrap;">
+                  <div class="action-group">
+                    <a class="action-btn action-edit" th:href="@{/admin/accounts(editId=${acc.id})}">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                      <span>Sửa</span>
+                    </a>
+                    <form th:action="@{/admin/accounts/{id}/toggle-lock(id=${acc.id})}" method="post" style="display:inline;"
+                          onsubmit="return confirm('Xác nhận đổi trạng thái khóa/mở khóa tài khoản này?');">
+                      <button type="submit" th:class="${acc.active} ? 'action-btn action-danger' : 'action-btn action-success'">
+                        <svg th:if="${acc.active}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <svg th:unless="${acc.active}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+                        <span th:text="${acc.active} ? 'Khóa' : 'Mở khóa'"></span>
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Create / Edit Account Modal -->
+<div id="accountModal" class="modal-backdrop" th:classappend="${editAccount != null} ? ' open'"
+     th:attr="data-edit-mode=${editAccount != null}"
+     onclick="if(event.target===this) closeAccountModal()">
+  <div class="modal-panel" style="max-width:500px;">
+    <div class="modal-header">
+      <h2 class="modal-title" th:text="${editAccount != null ? 'Cập nhật tài khoản: ' + editAccount.username : 'Tạo tài khoản nhân viên mới'}"></h2>
+      <button type="button" class="modal-close" onclick="closeAccountModal()">&times;</button>
+    </div>
+    <form th:action="${editAccount != null ? '/admin/accounts/' + editAccount.id + '/update' : '/admin/accounts'}" method="post">
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="form-group">
+          <label class="form-label">Họ và tên</label>
+          <input type="text" name="fullName" class="form-control" maxlength="100"
+                 th:value="${editAccount != null ? editAccount.fullName : ''}" placeholder="VD: Trần Thị B" required>
+        </div>
+        <div class="form-group" th:if="${editAccount == null}">
+          <label class="form-label">Tên đăng nhập</label>
+          <input type="text" name="username" class="form-control" maxlength="50" placeholder="VD: nhanvien02" required>
+        </div>
+        <div class="form-group" th:if="${editAccount == null}">
+          <label class="form-label">Mật khẩu (tối thiểu 6 ký tự)</label>
+          <input type="password" name="password" class="form-control" minlength="6" placeholder="Nhập mật khẩu khởi tạo" required>
+        </div>
+        <div class="form-group" th:if="${editAccount != null}">
+          <label class="form-label">Mật khẩu mới (để trống nếu giữ nguyên)</label>
+          <input type="password" name="newPassword" class="form-control" minlength="6" placeholder="Chỉ nhập khi muốn đổi mật khẩu">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Vai trò</label>
+          <select name="role" class="form-control">
+            <option th:each="r : ${roles}" th:value="${r.name()}" th:text="${r.name() + ' (' + r.label + ')'}"
+                    th:selected="${editAccount != null && editAccount.role == r}"></option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-outline" onclick="closeAccountModal()">Hủy</button>
+        <button type="submit" class="btn-primary" th:text="${editAccount != null ? 'Lưu thay đổi' : 'Tạo tài khoản'}"></button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script th:src="@{/js/accounts.js}"></script>
+</body>
+</html>
