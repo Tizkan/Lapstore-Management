@@ -37,23 +37,41 @@ abstract class BaseUiTest {
     WebDriver driver;
 
     static WebDriver newDriver() {
-        boolean headless = Boolean.getBoolean("headless");
-        if ("edge".equalsIgnoreCase(System.getProperty("browser"))) {
-            EdgeOptions o = new EdgeOptions();
-            o.addArguments("--window-size=1400,900", "--inprivate");
-            if (headless) o.addArguments("--headless=new");
-            return new EdgeDriver(o);
+    boolean isCI = "true".equalsIgnoreCase(System.getenv("CI"));
+    boolean headless = Boolean.getBoolean("headless") || isCI;
+
+    if ("edge".equalsIgnoreCase(System.getProperty("browser"))) {
+        EdgeOptions o = new EdgeOptions();
+        o.addArguments("--window-size=1400,900", "--inprivate");
+
+        if (headless) {
+            o.addArguments(
+                "--headless=new",
+                "--no-sandbox",
+                "--disable-dev-shm-usage"
+            );
         }
-        ChromeOptions o = new ChromeOptions();
-        o.addArguments("--window-size=1400,900");
-        // Tắt popup "mật khẩu bị lộ" của Chrome vì nó che mất trang
-        o.setExperimentalOption("prefs", Map.of(
-            "credentials_enable_service", false,
-            "profile.password_manager_enabled", false,
-            "profile.password_manager_leak_detection", false));
-        if (headless) o.addArguments("--headless=new");
-        return new ChromeDriver(o);
+        return new EdgeDriver(o);
     }
+
+    ChromeOptions o = new ChromeOptions();
+    o.addArguments("--window-size=1400,900");
+    o.setExperimentalOption("prefs", Map.of(
+        "credentials_enable_service", false,
+        "profile.password_manager_enabled", false,
+        "profile.password_manager_leak_detection", false
+    ));
+
+    if (headless) {
+        o.addArguments(
+            "--headless=new",
+            "--no-sandbox",
+            "--disable-dev-shm-usage"
+        );
+    }
+
+    return new ChromeDriver(o);
+}
 
     @BeforeAll
     void startBrowser() {
