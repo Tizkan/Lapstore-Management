@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tìm kiếm thông số — Lapstore</title>
+  <link rel="stylesheet" th:href="@{/css/lapstore.css}">
+</head>
+<body>
+<div class="app-shell">
+  <div th:replace="~{fragments/layout :: sidebar(${activeMenu})}"></div>
+  <div class="main-wrap">
+    <div th:replace="~{fragments/layout :: topbar}"></div>
+    <main class="page-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Tìm kiếm sản phẩm theo thông số</h1>
+          <p class="page-desc">Lọc nhanh theo loại thiết bị, hãng và thông số kỹ thuật để tư vấn khách hàng</p>
+        </div>
+        <a th:href="@{/sales/new}" class="btn-primary">+ Lập hóa đơn</a>
+      </div>
+      <div th:replace="~{fragments/layout :: alerts}"></div>
+
+      <div class="card">
+        <div class="card-body">
+          <form th:action="@{/products/search}" method="get" class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Loại sản phẩm</label>
+              <select name="category" class="form-control" onchange="this.form.submit()">
+                <option th:each="c : ${categories}" th:value="${c.name()}" th:text="${c.label}"
+                        th:selected="${c == selectedCategory}"></option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Hãng</label>
+              <select name="manufacturerId" class="form-control">
+                <option value="">Tất cả hãng</option>
+                <option th:each="m : ${manufacturers}" th:value="${m.id}" th:text="${m.name}"
+                        th:selected="${selectedManufacturerId != null && selectedManufacturerId == m.id}"></option>
+              </select>
+            </div>
+            <div class="form-group" th:each="entry : ${specOptions}">
+              <label class="form-label" th:text="${entry.key}"></label>
+              <select th:name="${'spec_' + entry.key}" class="form-control">
+                <option value="">Tất cả</option>
+                <option th:each="val : ${entry.value}" th:value="${val}" th:text="${val}"
+                        th:selected="${specFilters[entry.key] != null && specFilters[entry.key].equalsIgnoreCase(val)}"></option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Từ khóa</label>
+              <div class="input-icon-wrap">
+                <span class="input-icon-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                </span>
+                <input type="text" name="keyword" class="form-control has-left" th:value="${keyword}" placeholder="Tên hoặc mã SP...">
+              </div>
+            </div>
+            <div class="form-actions">
+              <a th:href="@{/products/search(category=${selectedCategory.name()})}" class="btn-outline">Đặt lại</a>
+              <button type="submit" class="btn-primary">Lọc sản phẩm</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span>Kết quả tư vấn phù hợp</span>
+          <span class="badge badge-blue" th:text="${#lists.size(results) + ' sản phẩm khớp thông số'}"></span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Sản phẩm</th>
+                <th>Hãng</th>
+                <th style="min-width:240px;">Thông số nổi bật</th>
+                <th class="text-right">Giá bán / BH</th>
+                <th class="text-center">Tồn kho</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:if="${#lists.isEmpty(results)}">
+                <td colspan="5">
+                  <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                    <div>Không tìm thấy sản phẩm nào khớp với bộ lọc thông số đã chọn.</div>
+                  </div>
+                </td>
+              </tr>
+              <tr th:each="r : ${results}">
+                <td>
+                  <div style="font-weight:600;" th:text="${r.name}"></div>
+                  <div class="mono" style="font-size:12px;" th:text="${r.code}"></div>
+                </td>
+                <td style="white-space:nowrap;" th:text="${r.manufacturerName}"></td>
+                <td>
+                  <div class="spec-pills">
+                    <span th:each="s, st : ${r.specifications}"
+                          th:class="${st.last} ? 'badge-tag-accent' : 'badge-tag'"
+                          th:text="${s.specKey + ': ' + s.specValue}"></span>
+                  </div>
+                </td>
+                <td class="num">
+                  <div style="font-weight:700;" th:text="${#numbers.formatDecimal(r.sellingPrice, 0, 'POINT', 0, 'COMMA') + ' VNĐ'}"></div>
+                  <div class="text-muted" style="font-size:12px;" th:text="${'BH ' + r.warrantyMonths + ' tháng'}"></div>
+                </td>
+                <td class="text-center">
+                  <span class="badge" th:classappend="${r.lowStock} ? ' badge-red' : ' badge-solid-green'"
+                        th:text="${r.quantityOnHand + ' cái'}"></span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>
