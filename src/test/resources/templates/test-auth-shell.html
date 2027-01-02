@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Lapstore Test Shell</title>
+</head>
+<body>
+<div class="app-shell">
+  <aside th:replace="~{fragments/layout :: sidebar('search')}"></aside>
+  <div class="main-shell">
+    <header th:replace="~{fragments/layout :: topbar}"></header>
+    <main class="page-content">Lapstore Auth Test Page</main>
+  </div>
+</div>
+</body>
+</html>
