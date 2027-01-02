@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.ui.ExtendedModelMap;
 
 @Tag("unit")
@@ -55,14 +56,22 @@ class InvoiceHistoryControllerTest {
     }
 
     @Test
-    void invoiceDetail_shouldPopulateSelectedInvoiceAndMenu() {
+    void invoiceDetail_shouldPopulateSelectedInvoiceAndReturn404ErrorViewWhenMissing() {
         Invoice inv = new Invoice("HD0001", LocalDateTime.now(),
             new Customer("Minh", "0912345678"), new UserAccount("Anh", "nv.minhanh", "h", Role.SALES_STAFF));
         when(invoiceRepo.findById(1L)).thenReturn(Optional.of(inv));
+        when(invoiceRepo.findById(99999L)).thenReturn(Optional.empty());
 
         ExtendedModelMap model = new ExtendedModelMap();
-        assertThat(controller.invoiceDetail(1L, model)).isEqualTo("sales-detail");
+        MockHttpServletResponse okResp = new MockHttpServletResponse();
+        assertThat(controller.invoiceDetail(1L, model, okResp)).isEqualTo("sales-detail");
         assertThat(model.get("activeMenu")).isEqualTo("history");
         assertThat(model.get("invoice")).isSameAs(inv);
+
+        ExtendedModelMap notFoundModel = new ExtendedModelMap();
+        MockHttpServletResponse notFoundResp = new MockHttpServletResponse();
+        assertThat(controller.invoiceDetail(99999L, notFoundModel, notFoundResp)).isEqualTo("error/error");
+        assertThat(notFoundResp.getStatus()).isEqualTo(404);
+        assertThat(notFoundModel.get("errorMessage").toString()).contains("Không tìm thấy hóa đơn");
     }
 }

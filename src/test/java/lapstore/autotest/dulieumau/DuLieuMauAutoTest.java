@@ -159,7 +159,7 @@ class DuLieuMauAutoTest {
             assertThat(receipt.getImportedAt().toLocalDate()).isEqualTo(LocalDate.now().minusDays(10));
             assertThat(receipt.getItems())
                 .extracting(i -> i.getProduct().getCode(), i -> i.getQuantity(), i -> i.getUnitCost().intValue())
-                .containsExactlyInAnyOrder(tuple("SP-001", 20, 700000), tuple("SP-005", 10, 1020000));
+                .containsExactlyInAnyOrder(tuple("SP-001", 14, 700000), tuple("SP-005", 5, 1020000));
         });
     }
 

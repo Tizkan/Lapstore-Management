@@ -45,6 +45,15 @@ class InventoryItemTest {
     }
 
     @Test
+    void increase_shouldRejectIntegerOverflow() {
+        InventoryItem item = new InventoryItem(sampleProduct(), 1, 5);
+        assertThatThrownBy(() -> item.increase(Integer.MAX_VALUE))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("giới hạn tồn kho");
+        assertThat(item.getQuantityOnHand()).isEqualTo(1);
+    }
+
+    @Test
     void decrease_shouldRejectZeroOrNegativeQuantity() {
         InventoryItem item = new InventoryItem(sampleProduct(), 5, 5);
         assertThatThrownBy(() -> item.decrease(0)).isInstanceOf(IllegalArgumentException.class);

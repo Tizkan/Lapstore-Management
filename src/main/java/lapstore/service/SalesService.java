@@ -13,6 +13,7 @@ import lapstore.repository.CustomerRepository;
 import lapstore.repository.InvoiceRepository;
 import lapstore.repository.ProductRepository;
 import lapstore.repository.UserAccountRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,16 +26,26 @@ public class SalesService {
     private final UserAccountRepository userRepo;
     private final InventoryService inventoryService;
     private final WarrantyService warrantyService;
+    private final InvoiceCodeGenerator codeGenerator;
 
     public SalesService(InvoiceRepository invoiceRepo, CustomerRepository customerRepo,
                         ProductRepository productRepo, UserAccountRepository userRepo,
                         InventoryService inventoryService, WarrantyService warrantyService) {
+        this(invoiceRepo, customerRepo, productRepo, userRepo, inventoryService, warrantyService, new InvoiceCodeGenerator());
+    }
+
+    @Autowired
+    public SalesService(InvoiceRepository invoiceRepo, CustomerRepository customerRepo,
+                        ProductRepository productRepo, UserAccountRepository userRepo,
+                        InventoryService inventoryService, WarrantyService warrantyService,
+                        InvoiceCodeGenerator codeGenerator) {
         this.invoiceRepo = invoiceRepo;
         this.customerRepo = customerRepo;
         this.productRepo = productRepo;
         this.userRepo = userRepo;
         this.inventoryService = inventoryService;
         this.warrantyService = warrantyService;
+        this.codeGenerator = codeGenerator;
     }
 
     @Transactional
@@ -42,6 +53,10 @@ public class SalesService {
                                  List<Long> productIds, List<Integer> quantities) {
         if (customerName == null || customerName.isBlank()) {
             throw new BusinessException("Họ tên khách hàng không được để trống.");
+        }
+        String cleanName = customerName.trim();
+        if (cleanName.length() > 100) {
+            throw new BusinessException("Họ tên khách hàng không được vượt quá 100 ký tự.");
         }
         String cleanPhone = (customerPhone == null) ? "" : customerPhone.trim();
         if (!cleanPhone.matches("\\d{10,11}")) {
@@ -56,14 +71,10 @@ public class SalesService {
         UserAccount staff = userRepo.findByUsernameIgnoreCase(staffUsername)
             .orElseThrow(() -> new BusinessException("Không xác định được nhân viên lập hóa đơn."));
 
-        Customer customer = customerRepo.findFirstByPhone(cleanPhone)
-            .map(existing -> {
-                existing.setFullName(customerName.trim());
-                return customerRepo.save(existing);
-            })
-            .orElseGet(() -> customerRepo.save(new Customer(customerName.trim(), cleanPhone)));
+        Customer customer = customerRepo.findFirstByPhoneAndFullNameIgnoreCase(cleanPhone, cleanName)
+            .orElseGet(() -> customerRepo.save(new Customer(cleanName, cleanPhone)));
 
-        String invoiceCode = String.format("HD%04d", invoiceRepo.count() + 1);
+        String invoiceCode = codeGenerator.nextCode(invoiceRepo);
         Invoice invoice = new Invoice(invoiceCode, LocalDateTime.now(), customer, staff);
 
         for (Map.Entry<Long, Integer> entry : mergedItems.entrySet()) {

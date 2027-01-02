@@ -1,10 +1,12 @@
 package lapstore.controller;
 
+import jakarta.servlet.http.HttpServletResponse;
 import java.time.LocalDate;
 import java.util.List;
 import lapstore.exception.BusinessException;
 import lapstore.service.InvoiceHistoryService;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -41,9 +43,21 @@ public class InvoiceHistoryController {
     }
 
     @GetMapping("/{id}")
-    public String invoiceDetail(@PathVariable Long id, Model model) {
+    public String invoiceDetail(@PathVariable Long id, Model model, HttpServletResponse response) {
         model.addAttribute("activeMenu", "history");
-        model.addAttribute("invoice", invoiceHistoryService.getInvoiceDetail(id));
-        return "sales-detail";
+        try {
+            model.addAttribute("invoice", invoiceHistoryService.getInvoiceDetail(id));
+            return "sales-detail";
+        } catch (BusinessException ex) {
+            if (response != null) {
+                response.setStatus(HttpStatus.NOT_FOUND.value());
+            }
+            model.addAttribute("statusCode", HttpStatus.NOT_FOUND.value());
+            model.addAttribute("errorTitle", "Không tìm thấy hóa đơn");
+            model.addAttribute("errorMessage", ex.getMessage());
+            model.addAttribute("backUrl", "/sales/history");
+            model.addAttribute("backLabel", "Quay lại lịch sử");
+            return "error/error";
+        }
     }
 }

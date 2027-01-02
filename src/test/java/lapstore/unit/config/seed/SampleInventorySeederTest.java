@@ -58,5 +58,7 @@ class SampleInventorySeederTest {
         verify(importRepo).save(recCap.capture());
         assertThat(recCap.getValue().getReceiptCode()).isEqualTo("PN0001");
         assertThat(recCap.getValue().getItems()).hasSize(2);
+        assertThat(recCap.getValue().getItems().get(0).getQuantity()).isEqualTo(14);
+        assertThat(recCap.getValue().getItems().get(1).getQuantity()).isEqualTo(5);
     }
 }

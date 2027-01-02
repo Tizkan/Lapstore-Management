@@ -111,8 +111,14 @@ public class ProductService {
         if (code == null || code.isBlank()) {
             throw new BusinessException("Mã sản phẩm không được để trống.");
         }
+        if (code.trim().length() > 50) {
+            throw new BusinessException("Mã sản phẩm không được vượt quá 50 ký tự.");
+        }
         if (name == null || name.isBlank()) {
             throw new BusinessException("Tên sản phẩm không được để trống.");
+        }
+        if (name.trim().length() > 150) {
+            throw new BusinessException("Tên sản phẩm không được vượt quá 150 ký tự.");
         }
         if (category == null) {
             throw new BusinessException("Phải chọn loại sản phẩm.");
@@ -131,7 +137,12 @@ public class ProductService {
         }
         int len = Math.min(keys.size(), values.size());
         for (int i = 0; i < len; i++) {
-            product.addSpecification(keys.get(i), values.get(i));
+            String k = keys.get(i);
+            String v = values.get(i);
+            if (k != null && !k.isBlank() && v != null && !v.isBlank()) {
+                validateSpecLength(k.trim(), v.trim());
+                product.addSpecification(k.trim(), v.trim());
+            }
         }
     }
 
@@ -145,9 +156,19 @@ public class ProductService {
             String k = keys.get(i);
             String v = values.get(i);
             if (k != null && !k.isBlank() && v != null && !v.isBlank()) {
+                validateSpecLength(k.trim(), v.trim());
                 list.add(new ProductSpecification(product, k.trim(), v.trim()));
             }
         }
         return list;
+    }
+
+    private void validateSpecLength(String key, String value) {
+        if (key.length() > 50) {
+            throw new BusinessException("Tên thông số kỹ thuật không được vượt quá 50 ký tự.");
+        }
+        if (value.length() > 100) {
+            throw new BusinessException("Giá trị thông số kỹ thuật không được vượt quá 100 ký tự.");
+        }
     }
 }

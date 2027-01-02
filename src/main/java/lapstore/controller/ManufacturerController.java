@@ -28,7 +28,11 @@ public class ManufacturerController {
         model.addAttribute("activeMenu", "manufacturers");
         model.addAttribute("manufacturers", manufacturerService.findAll());
         if (editId != null) {
-            model.addAttribute("editManufacturer", manufacturerService.findById(editId));
+            try {
+                model.addAttribute("editManufacturer", manufacturerService.findById(editId));
+            } catch (BusinessException ex) {
+                model.addAttribute("errorMessage", ex.getMessage());
+            }
         }
         return "manufacturers";
     }

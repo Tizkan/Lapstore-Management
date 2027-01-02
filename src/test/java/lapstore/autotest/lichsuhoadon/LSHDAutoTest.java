@@ -486,7 +486,6 @@ public class LSHDAutoTest {
     }
 
     @Test
-    @Disabled("Defect đã ghi nhận: InvoiceHistoryController chưa bắt BusinessException ở trang chi tiết (ra 500).")
     @DisplayName("TC_019 - [UC010] ID hóa đơn không tồn tại (/sales/history/999999) báo lỗi thân thiện, không 500")
     public void shouldHandleNonExistentInvoiceIdWithoutServerError() throws Exception {
         // Ghi chú từ file manual: dự đoán FAIL nếu BusinessException chưa được bắt ở trang chi tiết (ra 500).

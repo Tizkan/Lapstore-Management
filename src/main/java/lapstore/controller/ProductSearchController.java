@@ -32,10 +32,14 @@ public class ProductSearchController {
                              HttpServletRequest request,
                              Model model) {
         ProductCategory selectedCat = (category != null) ? category : ProductCategory.RAM;
+        var specOptions = productSearchService.getAvailableSpecOptions(selectedCat);
         Map<String, String> specFilters = new LinkedHashMap<>();
         request.getParameterMap().forEach((param, vals) -> {
             if (param.startsWith("spec_") && vals != null && vals.length > 0 && !vals[0].isBlank()) {
-                specFilters.put(param.substring("spec_".length()), vals[0].trim());
+                String specKey = param.substring("spec_".length());
+                if (specOptions.containsKey(specKey)) {
+                    specFilters.put(specKey, vals[0].trim());
+                }
             }
         });
 
@@ -45,7 +49,7 @@ public class ProductSearchController {
         model.addAttribute("manufacturers", manufacturerService.findAll());
         model.addAttribute("selectedManufacturerId", manufacturerId);
         model.addAttribute("keyword", keyword == null ? "" : keyword);
-        model.addAttribute("specOptions", productSearchService.getAvailableSpecOptions(selectedCat));
+        model.addAttribute("specOptions", specOptions);
         model.addAttribute("specFilters", specFilters);
         model.addAttribute("results", productSearchService.searchBySpecs(selectedCat, manufacturerId, keyword, specFilters));
         return "search";

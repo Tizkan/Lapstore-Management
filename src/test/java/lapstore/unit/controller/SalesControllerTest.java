@@ -88,9 +88,10 @@ class SalesControllerTest {
         UserAccount staff = new UserAccount("Minh Anh", "nv.minhanh", "h", Role.SALES_STAFF);
 
         when(userRepo.findByUsernameIgnoreCase("nv.minhanh")).thenReturn(Optional.of(staff));
-        when(customerRepo.findFirstByPhone("0912345678")).thenReturn(Optional.empty());
+        when(customerRepo.findFirstByPhoneAndFullNameIgnoreCase("0912345678", "Minh")).thenReturn(Optional.empty());
         when(customerRepo.save(any(Customer.class))).thenAnswer(i -> i.getArgument(0));
         when(invoiceRepo.count()).thenReturn(0L);
+        when(invoiceRepo.findByInvoiceCodeIgnoreCase("HD0001")).thenReturn(Optional.empty());
         when(productRepo.findById(1L)).thenReturn(Optional.of(ram));
         when(inventoryRepo.findByProductIdForUpdate(1L)).thenReturn(Optional.of(stock));
         when(invoiceRepo.save(any(Invoice.class))).thenAnswer(i -> {

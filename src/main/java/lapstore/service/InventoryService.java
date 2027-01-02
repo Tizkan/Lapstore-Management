@@ -54,18 +54,28 @@ public class InventoryService {
         if (unitCost == null || unitCost.compareTo(BigDecimal.ZERO) < 0) {
             throw new BusinessException("Giá nhập không được âm.");
         }
+        String cleanNote = (note == null) ? "" : note.trim();
+        if (cleanNote.length() > 255) {
+            throw new BusinessException("Ghi chú phiếu nhập không được vượt quá 255 ký tự.");
+        }
         Product product = productRepo.findById(productId)
             .orElseThrow(() -> new BusinessException("Sản phẩm không tồn tại."));
+        if (!product.isActive()) {
+            throw new BusinessException("Sản phẩm '" + product.getName() + "' đã ngừng kinh doanh, không thể nhập hàng.");
+        }
         UserAccount admin = userRepo.findByUsernameIgnoreCase(adminUsername)
             .orElseThrow(() -> new BusinessException("Không xác định được tài khoản nhập hàng."));
 
         InventoryItem inv = inventoryRepo.findByProductIdForUpdate(productId)
             .orElseGet(() -> inventoryRepo.save(new InventoryItem(product, 0, 5)));
+        if ((long) inv.getQuantityOnHand() + quantity > Integer.MAX_VALUE) {
+            throw new BusinessException("Số lượng nhập vượt quá giới hạn tồn kho cho phép.");
+        }
         inv.increase(quantity);
         inventoryRepo.save(inv);
 
         String code = String.format("PN%04d", importRepo.count() + 1);
-        ImportReceipt receipt = new ImportReceipt(code, LocalDateTime.now(), note == null ? "" : note.trim(), admin);
+        ImportReceipt receipt = new ImportReceipt(code, LocalDateTime.now(), cleanNote, admin);
         receipt.addItem(product, quantity, unitCost);
         return importRepo.save(receipt);
     }

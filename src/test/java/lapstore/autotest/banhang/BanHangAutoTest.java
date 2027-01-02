@@ -595,7 +595,6 @@ public class BanHangAutoTest {
 
     @Test
     @Transactional
-    @Disabled("Defect đã ghi nhận: SalesService hiện ghi đè fullName của Customer theo SĐT.")
     @DisplayName("TC_019 - [UC005] Khách cũ mua lại với tên khác không được làm đổi tên trên HD0001")
     public void shouldPreserveHistoricalCustomerNameOnExistingInvoice() throws Exception {
         // Ghi chú từ file manual: dự đoán FAIL nếu SalesService ghi đè tên khách theo SĐT.
@@ -617,7 +616,6 @@ public class BanHangAutoTest {
 
     @Test
     @Transactional
-    @Disabled("Defect đã ghi nhận: SalesService chưa kiểm tra độ dài customerName <= 100 ký tự.")
     @DisplayName("TC_020 - [UC005] Tên khách dài 101 ký tự phải báo lỗi rõ ràng, không lỗi 500")
     public void shouldRejectCustomerNameLongerThan100CharactersWithout500() throws Exception {
         // Ghi chú từ file manual: dự đoán FAIL nếu thiếu maxlength và chưa bắt lỗi độ dài phía server.
@@ -644,7 +642,6 @@ public class BanHangAutoTest {
 
     @Test
     @DirtiesContext
-    @Disabled("Defect đã ghi nhận: SalesService sinh mã hóa đơn bằng count() + 1 gây trùng khóa khi đồng thời.")
     @DisplayName("TC_021 - [UC005] Hai nhân viên xác nhận đồng thời tạo ra 2 mã hóa đơn khác nhau")
     public void shouldGenerateDistinctInvoiceCodesForConcurrentSubmissions() throws Exception {
         // Ghi chú từ file manual: dự đoán FAIL nếu mã hóa đơn sinh bằng count() + 1 gây trùng khóa.

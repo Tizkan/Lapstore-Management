@@ -49,6 +49,11 @@ class ManufacturerControllerTest {
         ExtendedModelMap plain = new ExtendedModelMap();
         assertThat(controller.listPage(null, plain)).isEqualTo("manufacturers");
         assertThat(plain.containsAttribute("editManufacturer")).isFalse();
+
+        when(mfgRepo.findById(999L)).thenReturn(Optional.empty());
+        ExtendedModelMap missing = new ExtendedModelMap();
+        assertThat(controller.listPage(999L, missing)).isEqualTo("manufacturers");
+        assertThat(missing.get("errorMessage").toString()).contains("Không tìm thấy");
     }
 
     @Test

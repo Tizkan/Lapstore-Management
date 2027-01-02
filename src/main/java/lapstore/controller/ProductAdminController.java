@@ -1,6 +1,8 @@
 package lapstore.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
+import java.util.Arrays;
 import java.util.List;
 import lapstore.entity.ProductCategory;
 import lapstore.exception.BusinessException;
@@ -36,7 +38,11 @@ public class ProductAdminController {
         model.addAttribute("manufacturers", manufacturerService.findAll());
         model.addAttribute("categories", ProductCategory.values());
         if (editId != null) {
-            model.addAttribute("editProduct", productService.findById(editId));
+            try {
+                model.addAttribute("editProduct", productService.findById(editId));
+            } catch (BusinessException ex) {
+                model.addAttribute("errorMessage", ex.getMessage());
+            }
         }
         return "products";
     }
@@ -49,10 +55,11 @@ public class ProductAdminController {
                          @RequestParam BigDecimal sellingPrice,
                          @RequestParam int warrantyMonths,
                          @RequestParam(defaultValue = "5") int lowStockThreshold,
-                         @RequestParam(name = "specKeys", required = false) List<String> specKeys,
-                         @RequestParam(name = "specValues", required = false) List<String> specValues,
+                         HttpServletRequest request,
                          RedirectAttributes ra) {
         try {
+            List<String> specKeys = readParamValues(request, "specKeys");
+            List<String> specValues = readParamValues(request, "specValues");
             productService.create(code, name, category, manufacturerId, sellingPrice,
                 warrantyMonths, lowStockThreshold, specKeys, specValues);
             ra.addFlashAttribute("successMessage", "Đã thêm sản phẩm '" + code.trim().toUpperCase() + "' và khởi tạo tồn kho.");
@@ -70,10 +77,11 @@ public class ProductAdminController {
                          @RequestParam BigDecimal sellingPrice,
                          @RequestParam int warrantyMonths,
                          @RequestParam(defaultValue = "true") boolean active,
-                         @RequestParam(name = "specKeys", required = false) List<String> specKeys,
-                         @RequestParam(name = "specValues", required = false) List<String> specValues,
+                         HttpServletRequest request,
                          RedirectAttributes ra) {
         try {
+            List<String> specKeys = readParamValues(request, "specKeys");
+            List<String> specValues = readParamValues(request, "specValues");
             productService.update(id, name, category, manufacturerId, sellingPrice,
                 warrantyMonths, active, specKeys, specValues);
             ra.addFlashAttribute("successMessage", "Đã cập nhật sản phẩm thành công.");
@@ -81,6 +89,14 @@ public class ProductAdminController {
             ra.addFlashAttribute("errorMessage", ex.getMessage());
         }
         return "redirect:/admin/products";
+    }
+
+    private List<String> readParamValues(HttpServletRequest request, String name) {
+        if (request == null) {
+            return null;
+        }
+        String[] values = request.getParameterValues(name);
+        return values == null ? null : Arrays.asList(values);
     }
 
     @PostMapping("/{id}/delete")

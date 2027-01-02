@@ -34,6 +34,7 @@ public class ReportController {
         model.addAttribute("reportType", type);
         model.addAttribute("fromDate", start);
         model.addAttribute("toDate", end);
+        model.addAttribute("today", LocalDate.now());
 
         if ("inventory".equals(type)) {
             model.addAttribute("inventoryReport", reportService.getInventoryReport());

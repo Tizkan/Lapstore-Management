@@ -83,12 +83,12 @@
       <div class="modal-body" style="display:flex;flex-direction:column;gap:14px;">
         <div class="form-group">
           <label class="form-label">Họ và tên</label>
-          <input type="text" name="fullName" class="form-control"
+          <input type="text" name="fullName" class="form-control" maxlength="100"
                  th:value="${editAccount != null ? editAccount.fullName : ''}" placeholder="VD: Trần Thị B" required>
         </div>
         <div class="form-group" th:if="${editAccount == null}">
           <label class="form-label">Tên đăng nhập</label>
-          <input type="text" name="username" class="form-control" placeholder="VD: nhanvien02" required>
+          <input type="text" name="username" class="form-control" maxlength="50" placeholder="VD: nhanvien02" required>
         </div>
         <div class="form-group" th:if="${editAccount == null}">
           <label class="form-label">Mật khẩu (tối thiểu 6 ký tự)</label>

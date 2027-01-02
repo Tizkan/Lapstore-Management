@@ -143,4 +143,27 @@ class InventoryServiceTest {
             .hasMessageContaining("còn lại: 1");
         assertThat(inv.getQuantityOnHand()).isEqualTo(1);
     }
+
+    @Test
+    void importStock_shouldRejectOverflowOverlongNoteAndInactiveProduct() {
+        assertThatThrownBy(() -> inventoryService.importStock("admin.nam", 1L, 5, new BigDecimal("1000"), "n".repeat(256)))
+            .isInstanceOf(BusinessException.class).hasMessageContaining("255 ký tự");
+
+        Product hidden = sampleRam();
+        hidden.deactivate();
+        when(productRepo.findById(2L)).thenReturn(Optional.of(hidden));
+        assertThatThrownBy(() -> inventoryService.importStock("admin.nam", 2L, 5, new BigDecimal("1000"), "ok"))
+            .isInstanceOf(BusinessException.class).hasMessageContaining("ngừng kinh doanh");
+
+        Product active = sampleRam();
+        UserAccount admin = new UserAccount("Nam", "admin.nam", "h", Role.ADMIN);
+        InventoryItem inv = new InventoryItem(active, 1, 5);
+        when(productRepo.findById(1L)).thenReturn(Optional.of(active));
+        when(userRepo.findByUsernameIgnoreCase("admin.nam")).thenReturn(Optional.of(admin));
+        when(inventoryRepo.findByProductIdForUpdate(1L)).thenReturn(Optional.of(inv));
+
+        assertThatThrownBy(() -> inventoryService.importStock("admin.nam", 1L, Integer.MAX_VALUE, new BigDecimal("1000"), "overflow"))
+            .isInstanceOf(BusinessException.class).hasMessageContaining("giới hạn tồn kho");
+        assertThat(inv.getQuantityOnHand()).isEqualTo(1);
+    }
 }

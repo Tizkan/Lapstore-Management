@@ -77,9 +77,10 @@ class SalesServiceTest {
         InventoryItem stock = new InventoryItem(ram, 10, 5);
 
         when(userRepo.findByUsernameIgnoreCase("nv.minhanh")).thenReturn(Optional.of(staff));
-        when(customerRepo.findFirstByPhone("0912345678")).thenReturn(Optional.empty());
+        when(customerRepo.findFirstByPhoneAndFullNameIgnoreCase("0912345678", "Nguyễn Văn Minh")).thenReturn(Optional.empty());
         when(customerRepo.save(any(Customer.class))).thenAnswer(i -> i.getArgument(0));
         when(invoiceRepo.count()).thenReturn(5L);
+        when(invoiceRepo.findByInvoiceCodeIgnoreCase("HD0006")).thenReturn(Optional.empty());
         when(productRepo.findById(1L)).thenReturn(Optional.of(ram));
         when(inventoryRepo.findByProductIdForUpdate(1L)).thenReturn(Optional.of(stock));
         when(invoiceRepo.save(any(Invoice.class))).thenAnswer(inv -> inv.getArgument(0));
@@ -104,7 +105,7 @@ class SalesServiceTest {
     }
 
     @Test
-    void createInvoice_shouldReuseExistingCustomerUpdateNameAndSupportElevenDigitPhoneAndMultiProducts() {
+    void createInvoice_shouldReuseExistingCustomerWhenPhoneAndNameMatchWithoutOverwritingOldRecords() {
         UserAccount staff = new UserAccount("Minh Anh", "nv.minhanh", "h", Role.SALES_STAFF);
         Customer existing = new Customer("Tên Cũ", "01234567890");
         Product ram = productWithId(1L, "SP-001", "1000000", 36);
@@ -113,9 +114,9 @@ class SalesServiceTest {
         InventoryItem stock2 = new InventoryItem(ssd, 4, 5);
 
         when(userRepo.findByUsernameIgnoreCase("nv.minhanh")).thenReturn(Optional.of(staff));
-        when(customerRepo.findFirstByPhone("01234567890")).thenReturn(Optional.of(existing));
-        when(customerRepo.save(existing)).thenReturn(existing);
+        when(customerRepo.findFirstByPhoneAndFullNameIgnoreCase("01234567890", "Tên Cũ")).thenReturn(Optional.of(existing));
         when(invoiceRepo.count()).thenReturn(0L);
+        when(invoiceRepo.findByInvoiceCodeIgnoreCase("HD0001")).thenReturn(Optional.empty());
         when(productRepo.findById(1L)).thenReturn(Optional.of(ram));
         when(productRepo.findById(2L)).thenReturn(Optional.of(ssd));
         when(inventoryRepo.findByProductIdForUpdate(1L)).thenReturn(Optional.of(stock1));
@@ -124,17 +125,52 @@ class SalesServiceTest {
         when(warrantyRepo.save(any(WarrantyRecord.class))).thenAnswer(inv -> inv.getArgument(0));
 
         Invoice saved = salesService.createInvoice(
-            "nv.minhanh", "Tên Mới", "01234567890",
+            "nv.minhanh", "Tên Cũ", "01234567890",
             List.of(1L, 2L), List.of(2, 1)
         );
 
-        assertThat(existing.getFullName()).isEqualTo("Tên Mới");
+        assertThat(saved.getCustomer()).isSameAs(existing);
         assertThat(saved.getInvoiceCode()).isEqualTo("HD0001");
         assertThat(saved.getItems()).hasSize(2);
         assertThat(saved.getTotalAmount()).isEqualByComparingTo("3500000");
         assertThat(stock1.getQuantityOnHand()).isEqualTo(3);
         assertThat(stock2.getQuantityOnHand()).isEqualTo(3);
         verify(warrantyRepo, times(2)).save(any(WarrantyRecord.class));
+    }
+
+    @Test
+    void createInvoice_shouldCreateNewCustomerRecordWhenSamePhoneUsesDifferentName() {
+        UserAccount staff = new UserAccount("Minh Anh", "nv.minhanh", "h", Role.SALES_STAFF);
+        Customer original = new Customer("Nguyễn Văn Minh", "0912345678");
+        Product ram = productWithId(1L, "SP-001", "950000", 36);
+        InventoryItem stock = new InventoryItem(ram, 5, 5);
+
+        when(userRepo.findByUsernameIgnoreCase("nv.minhanh")).thenReturn(Optional.of(staff));
+        when(customerRepo.findFirstByPhoneAndFullNameIgnoreCase("0912345678", "Trần Văn Test")).thenReturn(Optional.empty());
+        when(customerRepo.save(any(Customer.class))).thenAnswer(i -> i.getArgument(0));
+        when(invoiceRepo.count()).thenReturn(5L);
+        when(invoiceRepo.findByInvoiceCodeIgnoreCase("HD0006")).thenReturn(Optional.empty());
+        when(productRepo.findById(1L)).thenReturn(Optional.of(ram));
+        when(inventoryRepo.findByProductIdForUpdate(1L)).thenReturn(Optional.of(stock));
+        when(invoiceRepo.save(any(Invoice.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(warrantyRepo.save(any(WarrantyRecord.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        Invoice saved = salesService.createInvoice(
+            "nv.minhanh", "Trần Văn Test", "0912345678",
+            List.of(1L), List.of(1)
+        );
+
+        assertThat(original.getFullName()).isEqualTo("Nguyễn Văn Minh");
+        assertThat(saved.getCustomer()).isNotSameAs(original);
+        assertThat(saved.getCustomer().getFullName()).isEqualTo("Trần Văn Test");
+        assertThat(saved.getCustomer().getPhone()).isEqualTo("0912345678");
+    }
+
+    @Test
+    void createInvoice_shouldRejectCustomerNameLongerThan100Characters() {
+        assertThatThrownBy(() -> salesService.createInvoice("nv.minhanh", "A".repeat(101), "0912345678", List.of(1L), List.of(1)))
+            .isInstanceOf(BusinessException.class)
+            .hasMessageContaining("100 ký tự");
     }
 
     @Test
@@ -182,8 +218,9 @@ class SalesServiceTest {
 
         UserAccount staff = new UserAccount("Minh Anh", "nv.minhanh", "h", Role.SALES_STAFF);
         when(userRepo.findByUsernameIgnoreCase("nv.minhanh")).thenReturn(Optional.of(staff));
-        when(customerRepo.findFirstByPhone("0912345678")).thenReturn(Optional.of(new Customer("Minh", "0912345678")));
-        when(customerRepo.save(any(Customer.class))).thenAnswer(i -> i.getArgument(0));
+        when(customerRepo.findFirstByPhoneAndFullNameIgnoreCase("0912345678", "Minh")).thenReturn(Optional.of(new Customer("Minh", "0912345678")));
+        when(invoiceRepo.count()).thenReturn(0L);
+        when(invoiceRepo.findByInvoiceCodeIgnoreCase("HD0001")).thenReturn(Optional.empty());
         when(productRepo.findById(99L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> salesService.createInvoice("nv.minhanh", "Minh", "0912345678", List.of(99L), List.of(1)))
@@ -197,8 +234,9 @@ class SalesServiceTest {
         hidden.deactivate();
 
         when(userRepo.findByUsernameIgnoreCase("nv.minhanh")).thenReturn(Optional.of(staff));
-        when(customerRepo.findFirstByPhone("0912345678")).thenReturn(Optional.of(new Customer("Minh", "0912345678")));
-        when(customerRepo.save(any(Customer.class))).thenAnswer(i -> i.getArgument(0));
+        when(customerRepo.findFirstByPhoneAndFullNameIgnoreCase("0912345678", "Minh")).thenReturn(Optional.of(new Customer("Minh", "0912345678")));
+        when(invoiceRepo.count()).thenReturn(0L);
+        when(invoiceRepo.findByInvoiceCodeIgnoreCase("HD0001")).thenReturn(Optional.empty());
         when(productRepo.findById(9L)).thenReturn(Optional.of(hidden));
 
         assertThatThrownBy(() -> salesService.createInvoice("nv.minhanh", "Minh", "0912345678", List.of(9L), List.of(1)))
@@ -213,8 +251,9 @@ class SalesServiceTest {
         InventoryItem lowStock = new InventoryItem(ram, 2, 5);
 
         when(userRepo.findByUsernameIgnoreCase("nv.minhanh")).thenReturn(Optional.of(staff));
-        when(customerRepo.findFirstByPhone("0912345678")).thenReturn(Optional.of(new Customer("Minh", "0912345678")));
-        when(customerRepo.save(any(Customer.class))).thenAnswer(i -> i.getArgument(0));
+        when(customerRepo.findFirstByPhoneAndFullNameIgnoreCase("0912345678", "Minh")).thenReturn(Optional.of(new Customer("Minh", "0912345678")));
+        when(invoiceRepo.count()).thenReturn(0L);
+        when(invoiceRepo.findByInvoiceCodeIgnoreCase("HD0001")).thenReturn(Optional.empty());
         when(productRepo.findById(1L)).thenReturn(Optional.of(ram));
         when(inventoryRepo.findByProductIdForUpdate(1L)).thenReturn(Optional.of(lowStock));
 

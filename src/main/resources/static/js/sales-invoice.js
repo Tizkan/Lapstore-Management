@@ -4,6 +4,15 @@ function formatVnd(n) {
   return Number(n).toLocaleString('vi-VN') + ' VNĐ';
 }
 
+function escapeHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function showStockWarn(msg) {
   const warn = document.getElementById('stockWarn');
   if (!warn) return;
@@ -22,12 +31,13 @@ function updateStockBadge() {
   if (!sel || !badge || sel.options.length === 0) return;
   const opt = sel.options[sel.selectedIndex];
   const stock = parseInt(opt.dataset.stock || '0', 10);
+  const threshold = parseInt(opt.dataset.threshold || '5', 10);
   if (stock <= 0) {
     badge.textContent = 'Hết hàng (0)';
     badge.className = 'badge badge-red';
   } else {
     badge.textContent = 'Tồn kho còn: ' + stock;
-    badge.className = 'badge ' + (stock < 5 ? 'badge-red' : 'badge-solid-green');
+    badge.className = 'badge ' + (stock < threshold ? 'badge-red' : 'badge-solid-green');
   }
 }
 
@@ -41,9 +51,13 @@ function addLineItem() {
   const price = parseFloat(opt.dataset.price);
   const stock = parseInt(opt.dataset.stock, 10);
   const warranty = parseInt(opt.dataset.warranty, 10);
-  const qty = parseInt(document.getElementById('qtyInput').value, 10);
-
-  if (!qty || qty <= 0) {
+  const rawQty = (document.getElementById('qtyInput').value || '').trim();
+  if (!/^[1-9]\d*$/.test(rawQty)) {
+    showStockWarn('Số lượng bán phải là số nguyên dương.');
+    return;
+  }
+  const qty = Number(rawQty);
+  if (!Number.isSafeInteger(qty) || qty <= 0) {
     showStockWarn('Số lượng bán phải là số nguyên dương.');
     return;
   }
@@ -102,9 +116,9 @@ function renderCart() {
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td>
-          <div style="font-weight:600;">${item.name}</div>
-          <div class="mono" style="font-size:12px;">${item.code} (tồn: ${item.stock})</div>
-          <input type="hidden" name="productIds" value="${item.id}">
+          <div style="font-weight:600;">${escapeHtml(item.name)}</div>
+          <div class="mono" style="font-size:12px;">${escapeHtml(item.code)} (tồn: ${item.stock})</div>
+          <input type="hidden" name="productIds" value="${escapeHtml(item.id)}">
           <input type="hidden" name="quantities" value="${item.qty}">
         </td>
         <td class="text-center">

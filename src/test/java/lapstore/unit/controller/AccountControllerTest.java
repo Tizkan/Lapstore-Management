@@ -50,6 +50,11 @@ class AccountControllerTest {
         ExtendedModelMap modelWithEdit = new ExtendedModelMap();
         assertThat(controller.listPage(1L, modelWithEdit)).isEqualTo("accounts");
         assertThat(modelWithEdit.get("editAccount")).isSameAs(admin);
+
+        when(userRepo.findById(999L)).thenReturn(Optional.empty());
+        ExtendedModelMap modelMissing = new ExtendedModelMap();
+        assertThat(controller.listPage(999L, modelMissing)).isEqualTo("accounts");
+        assertThat(modelMissing.get("errorMessage").toString()).contains("Không tìm thấy");
     }
 
     @Test
@@ -76,12 +81,19 @@ class AccountControllerTest {
         when(userRepo.save(any(UserAccount.class))).thenAnswer(i -> i.getArgument(0));
 
         RedirectAttributesModelMap okRa = new RedirectAttributesModelMap();
-        assertThat(controller.update(3L, "Hải Mới", Role.ADMIN, "", okRa)).isEqualTo("redirect:/admin/accounts");
+        assertThat(controller.update(3L, "Hải Mới", Role.ADMIN, "",
+            new TestingAuthenticationToken("admin.nam", ""), okRa)).isEqualTo("redirect:/admin/accounts");
         assertThat(okRa.getFlashAttributes()).containsKey("successMessage");
 
         RedirectAttributesModelMap errRa = new RedirectAttributesModelMap();
-        assertThat(controller.update(3L, " ", Role.ADMIN, "", errRa)).isEqualTo("redirect:/admin/accounts");
+        assertThat(controller.update(3L, " ", Role.ADMIN, "",
+            new TestingAuthenticationToken("admin.nam", ""), errRa)).isEqualTo("redirect:/admin/accounts");
         assertThat(errRa.getFlashAttributes()).containsKey("errorMessage");
+
+        RedirectAttributesModelMap selfDemoteRa = new RedirectAttributesModelMap();
+        assertThat(controller.update(3L, "Hải", Role.SALES_STAFF, "",
+            new TestingAuthenticationToken("hai.lv", ""), selfDemoteRa)).isEqualTo("redirect:/admin/accounts");
+        assertThat(selfDemoteRa.getFlashAttributes()).containsKey("errorMessage");
     }
 
     @Test

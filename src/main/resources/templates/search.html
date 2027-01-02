@@ -26,7 +26,8 @@
           <form th:action="@{/products/search}" method="get" class="form-grid">
             <div class="form-group">
               <label class="form-label">Loại sản phẩm</label>
-              <select name="category" class="form-control" onchange="this.form.submit()">
+              <select name="category" class="form-control"
+                      onchange="window.location.href='/products/search?category=' + encodeURIComponent(this.value)">
                 <option th:each="c : ${categories}" th:value="${c.name()}" th:text="${c.label}"
                         th:selected="${c == selectedCategory}"></option>
               </select>

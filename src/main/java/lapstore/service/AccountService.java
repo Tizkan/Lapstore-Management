@@ -35,27 +35,47 @@ public class AccountService {
         if (fullName == null || fullName.isBlank()) {
             throw new BusinessException("Họ tên không được để trống.");
         }
+        String cleanFullName = fullName.trim();
+        if (cleanFullName.length() > 100) {
+            throw new BusinessException("Họ tên không được vượt quá 100 ký tự.");
+        }
         if (username == null || username.isBlank()) {
             throw new BusinessException("Tên đăng nhập không được để trống.");
+        }
+        String cleanUsername = username.trim();
+        if (cleanUsername.length() > 50) {
+            throw new BusinessException("Tên đăng nhập không được vượt quá 50 ký tự.");
         }
         if (rawPassword == null || rawPassword.length() < 6) {
             throw new BusinessException("Mật khẩu phải có ít nhất 6 ký tự.");
         }
-        String cleanUsername = username.trim();
         if (userRepo.existsByUsernameIgnoreCase(cleanUsername)) {
             throw new BusinessException("Tên đăng nhập '" + cleanUsername + "' đã tồn tại.");
         }
-        UserAccount account = new UserAccount(fullName.trim(), cleanUsername, passwordEncoder.encode(rawPassword), role);
+        UserAccount account = new UserAccount(cleanFullName, cleanUsername, passwordEncoder.encode(rawPassword), role);
         return userRepo.save(account);
     }
 
     @Transactional
     public UserAccount updateAccount(Long id, String fullName, Role role, String newPassword) {
+        return updateAccount(id, fullName, role, newPassword, null);
+    }
+
+    @Transactional
+    public UserAccount updateAccount(Long id, String fullName, Role role, String newPassword, String currentUsername) {
         UserAccount account = findById(id);
         if (fullName == null || fullName.isBlank()) {
             throw new BusinessException("Họ tên không được để trống.");
         }
-        account.setFullName(fullName.trim());
+        String cleanFullName = fullName.trim();
+        if (cleanFullName.length() > 100) {
+            throw new BusinessException("Họ tên không được vượt quá 100 ký tự.");
+        }
+        if (currentUsername != null && account.getUsername().equalsIgnoreCase(currentUsername)
+                && role != null && role != account.getRole()) {
+            throw new BusinessException("Không thể tự thay đổi vai trò của tài khoản đang đăng nhập.");
+        }
+        account.setFullName(cleanFullName);
         account.setRole(role);
         if (newPassword != null && !newPassword.isBlank()) {
             if (newPassword.length() < 6) {

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="${(statusCode != null ? statusCode : 400) + ' — Lapstore'}">Lỗi — Lapstore</title>
+  <link rel="stylesheet" th:href="@{/css/lapstore.css}">
+</head>
+<body class="login-page">
+  <div class="login-card" style="text-align:center;">
+    <h1 style="font-size:40px;margin:0 0 8px;color:#dc2626;" th:text="${statusCode != null ? statusCode : 400}">404</h1>
+    <h2 style="margin:0 0 12px;font-size:18px;" th:text="${errorTitle != null ? errorTitle : 'Đã xảy ra lỗi'}">Không tìm thấy dữ liệu</h2>
+    <p class="text-muted" style="margin-bottom:24px;" th:text="${errorMessage != null ? errorMessage : 'Không thể xử lý yêu cầu của bạn.'}"></p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <a th:if="${backUrl != null}" th:href="@{${backUrl}}" class="btn-outline" th:text="${backLabel != null ? backLabel : 'Quay lại'}">Quay lại</a>
+      <a th:href="@{/products/search}" class="btn-primary">Quay lại trang chính</a>
+    </div>
+  </div>
+</body>
+</html>

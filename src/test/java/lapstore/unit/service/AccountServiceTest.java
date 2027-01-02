@@ -166,4 +166,24 @@ class AccountServiceTest {
         UserAccount unlocked = accountService.toggleLock(3L, "admin.nam");
         assertThat(unlocked.getStatus()).isEqualTo(AccountStatus.ACTIVE);
     }
+
+    @Test
+    void createAccount_shouldRejectOverlongUsernameOrFullName() {
+        assertThatThrownBy(() -> accountService.createAccount("A".repeat(101), "user1", "123456", Role.SALES_STAFF))
+            .isInstanceOf(BusinessException.class).hasMessageContaining("100 ký tự");
+        assertThatThrownBy(() -> accountService.createAccount("User", "u".repeat(51), "123456", Role.SALES_STAFF))
+            .isInstanceOf(BusinessException.class).hasMessageContaining("50 ký tự");
+    }
+
+    @Test
+    void updateAccount_shouldRejectSelfRoleChangeAndOverlongFullName() {
+        UserAccount admin = new UserAccount("Nam", "admin.nam", "hash", Role.ADMIN);
+        when(userRepo.findById(1L)).thenReturn(Optional.of(admin));
+
+        assertThatThrownBy(() -> accountService.updateAccount(1L, "Nam", Role.SALES_STAFF, null, "ADMIN.NAM"))
+            .isInstanceOf(BusinessException.class).hasMessageContaining("tự thay đổi vai trò");
+        assertThatThrownBy(() -> accountService.updateAccount(1L, "A".repeat(101), Role.ADMIN, null, "admin.nam"))
+            .isInstanceOf(BusinessException.class).hasMessageContaining("100 ký tự");
+        verify(userRepo, never()).save(any());
+    }
 }

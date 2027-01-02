@@ -101,4 +101,12 @@ class WarrantyServiceTest {
         assertThat(views.get(0).status()).isEqualTo(WarrantyStatus.VALID);
         assertThat(views.get(1).status()).isEqualTo(WarrantyStatus.EXPIRED);
     }
+
+    @Test
+    void lookup_shouldEscapeSqlLikeWildcardsBeforeQueryingRepository() {
+        when(warrantyRepo.searchDetailed("!%!_!!")).thenReturn(List.of());
+
+        assertThat(warrantyService.lookup(" %_! ")).isEmpty();
+        verify(warrantyRepo).searchDetailed("!%!_!!");
+    }
 }

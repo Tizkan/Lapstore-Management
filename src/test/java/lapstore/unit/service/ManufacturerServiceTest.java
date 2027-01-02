@@ -125,4 +125,12 @@ class ManufacturerServiceTest {
             .hasMessageContaining("4 sản phẩm");
         verify(mfgRepo, never()).delete(any());
     }
+
+    @Test
+    void createAndUpdate_shouldRejectOverlongNameOrDescription() {
+        assertThatThrownBy(() -> manufacturerService.create("M".repeat(101), "ok"))
+            .isInstanceOf(BusinessException.class).hasMessageContaining("100 ký tự");
+        assertThatThrownBy(() -> manufacturerService.create("ValidBrand", "D".repeat(256)))
+            .isInstanceOf(BusinessException.class).hasMessageContaining("255 ký tự");
+    }
 }
