@@ -290,7 +290,7 @@ class KhoiTaoDuAnAutoTest {
     }
 
     @Test
-    @Transactional
+    @org.springframework.test.annotation.DirtiesContext
     @DisplayName("AT-INIT-10: Rang buoc unique tren manufacturer.name, user_account.username va product.code")
     void enforcesUniqueConstraintsAcrossCoreTables() {
         Manufacturer brand = manufacturerRepository.saveAndFlush(new Manufacturer("Unique Brand AT", "Mo ta 1"));
