@@ -1,76 +1,49 @@
-# Lapstore Management
+# Lapstore Management (Java Spring Boot MVC)
 
-Hệ thống web quản lý cửa hàng thiết bị máy tính (chuột, bàn phím, RAM, ổ cứng), xây dựng bằng Java Spring Boot theo mô hình MVC.
+Hệ thống web quản lý cửa hàng thiết bị máy tính Lapstore (chuột, bàn phím, RAM, ổ cứng), hoàn thiện đầy đủ 10 Use Case (`UC001`–`UC010`), 19 yêu cầu chức năng (`FR-01`–`FR-19`), giao diện theo mẫu Figma Lapstore và đồng bộ trọn vẹn 6 tài liệu trong `docs/docx/`.
 
-## Tài liệu quy ước của nhóm
+## Tài liệu dự án
 
-Đọc hai tài liệu sau trước khi tạo nhánh hoặc viết code:
+- [Tài liệu tổng hợp đầy đủ từ 6 file DOCX](docs/00_TONG_HOP_TAI_LIEU_LAPSTORE.md)
+- [Hướng dẫn chạy Unit Test và Auto Test cho Tester](docs/HUONG_DAN_TESTER.md)
+- Thư mục gốc 6 file Word: `docs/docx/` (`XDBT OOSD.docx`, `SRS_Lapstore.docx`, `ProductBacklog_Lapstore.docx`, `MoHinhPhanTich_Lapstore.docx`, `architure.docx`, `Design_Lapstore.docx`)
+- Script cơ sở dữ liệu MySQL 8.0+: `database/lapstore_schema.sql`, `database/lapstore_demo_data.sql`, `database/lapstore_queries.sql`
 
-- [Quy ước làm việc nhóm và luồng Git (CONTRIBUTING.md)](CONTRIBUTING.md)
-- [Quy ước viết code và kiến trúc MVC (CodingConventions.md)](CodingConventions.md)
+## Chạy ứng dụng ngay trên PowerShell
 
-## Công nghệ sử dụng
-
-- **Backend**: Java 21, Spring Boot 3.5.x, Maven, Spring MVC, Spring Security, Spring Data JPA.
-- **Frontend**: Thymeleaf, Bootstrap 5.
-- **Cơ sở dữ liệu**: MySQL >= 8.0.
-- **Kiểm thử**: JUnit 5, Spring Boot Test.
-
-## Cấu trúc thư mục dự kiến
-
-```text
-Lapstore-Management/
-├── .github/
-│   ├── CODEOWNERS
-│   ├── PULL_REQUEST_TEMPLATE.md
-│   └── workflows/ci.yml
-├── database/
-│   ├── migrations/
-│   ├── schema.sql
-│   └── seed.sql
-├── docs/
-│   ├── requirements/             # XDBT, SRS, Product Backlog
-│   ├── design/                   # Mô hình phân tích, ERD
-│   └── reviews/                  # Ghi chú review cuối sprint
-└── src/
-    ├── main/
-    │   ├── java/lapstore/
-    │   │   ├── config/           # SecurityConfig, MVC config
-    │   │   ├── controller/       # MVC Controller
-    │   │   ├── service/          # Nghiệp vụ, kiểm tra quyền, transaction
-    │   │   ├── repository/       # Spring Data JPA Repository
-    │   │   ├── entity/           # Entity và Enum
-    │   │   ├── dto/              # Form, SpecFilter, WarrantyView
-    │   │   └── exception/        # Exception nghiệp vụ và @ControllerAdvice
-    │   └── resources/
-    │       ├── templates/        # Giao diện Thymeleaf (.html)
-    │       ├── static/           # CSS, JS, hình ảnh
-    │       └── application-example.properties
-    └── test/java/lapstore/
-```
-
-## Cấu hình và chạy cục bộ (PowerShell)
-
-1. Tạo file `src/main/resources/application-local.properties` (đã có trong `.gitignore`, không commit lên Git) chứa thông tin kết nối MySQL cục bộ.
-2. Chạy ứng dụng:
+Yêu cầu JDK 21+ và Maven 3.9+. Mặc định ứng dụng chạy bằng H2 (MySQL mode) kèm dữ liệu mẫu tạo sẵn nên mở lên dùng được ngay:
 
 ```powershell
 mvn spring-boot:run
 ```
 
-3. Kiểm tra build và chạy toàn bộ unit test trước khi tạo Pull Request:
+Chạy kiểm thử:
 
 ```powershell
-mvn -B verify
+# Chạy toàn bộ bộ Unit Test (src/test/java/lapstore/unit)
+mvn test -Punit
+
+# Chạy riêng bộ Auto Test khi Tester bổ sung vào src/test/java/lapstore/autotest
+mvn test -Pautotest
+
+# Chạy toàn bộ test và đóng gói ứng dụng
+mvn -B clean verify
 ```
 
-## Phân quyền và phạm vi hệ thống
+Chạy với MySQL 8.0+ thật (sau khi chạy `database/lapstore_schema.sql` trong MySQL Workbench):
 
-Mọi người dùng bắt buộc đăng nhập. Hệ thống không mở tự đăng ký; Admin cấp tài khoản nhân viên và mật khẩu được băm bằng BCrypt.
+```powershell
+$env:LAPSTORE_DB_USERNAME="lapstore_app"
+$env:LAPSTORE_DB_PASSWORD="your_password"
+mvn spring-boot:run -Dspring-boot.run.profiles=mysql
+```
 
-| Vai trò | Phạm vi chức năng |
-|---|---|
-| `SALES_STAFF` (Nhân viên bán hàng) | Xem sản phẩm và tồn kho, lọc sản phẩm theo thông số kỹ thuật, lập hóa đơn bán hàng, tra cứu lịch sử hóa đơn và kiểm tra bảo hành |
-| `ADMIN` (Quản lý / Chủ cửa hàng) | Toàn bộ quyền của nhân viên, cộng thêm quản lý hãng, sản phẩm và thông số, nhập hàng, thống kê doanh thu/bán chạy/tồn kho và quản lý tài khoản |
+Mở trình duyệt tại `http://localhost:8080/login`.
 
-Ngoài phạm vi: bán hàng trực tuyến, thanh toán online, ứng dụng di động riêng, gửi SMS/email, quản lý công nợ nhà cung cấp và triển khai trên Internet.
+## Tài khoản mẫu (mật khẩu chung `123456`)
+
+| Tên đăng nhập | Vai trò | Trạng thái |
+|---|---|---|
+| `admin.nam` | `ADMIN` | Hoạt động |
+| `nv.minhanh` | `SALES_STAFF` | Hoạt động |
+| `tuan.dm` | `SALES_STAFF` | Đã khóa (dùng kiểm thử chặn đăng nhập) |

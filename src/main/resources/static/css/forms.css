@@ -1,0 +1,47 @@
+/* Form Layout, Controls & Input Icons */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 14px;
+  align-items: end;
+}
+.form-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; align-items: end; }
+.form-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.form-label { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+.form-control {
+  width: 100%;
+  height: var(--control-h);
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  font-size: 13.75px;
+  font-family: inherit;
+  color: var(--text-main);
+  background: #ffffff;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.form-control::placeholder { color: var(--text-placeholder); }
+.form-control:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-ring); }
+select.form-control { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 28px; }
+
+.input-icon-wrap { position: relative; display: flex; align-items: center; }
+.input-icon-left { position: absolute; left: 12px; color: var(--text-placeholder); display: flex; pointer-events: none; }
+.input-icon-left svg { width: 17px; height: 17px; }
+.input-icon-wrap .form-control.has-left { padding-left: 38px; }
+.input-icon-wrap .form-control.has-right { padding-right: 40px; }
+.input-icon-right-btn {
+  position: absolute;
+  right: 6px;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  border-radius: 7px;
+  cursor: pointer;
+}
+.input-icon-right-btn:hover { background: #f1f5f9; color: var(--text-main); }
+.form-actions { display: flex; align-items: center; gap: 10px; }

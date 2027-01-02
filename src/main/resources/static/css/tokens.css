@@ -1,0 +1,62 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --brand: #0284c7;
+  --brand-hover: #0369a1;
+  --brand-soft: #e0f2fe;
+  --brand-ring: rgba(2, 132, 199, 0.16);
+  --bg-page: #f5f7fb;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f8fafc;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text-main: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --text-placeholder: #94a3b8;
+  --emerald: #00b87c;
+  --emerald-dark: #059669;
+  --mint-bg: #dcfce7;
+  --mint-border: #86efac;
+  --mint-text: #15803d;
+  --red-bg: #fef2f2;
+  --red-border: #fca5a5;
+  --red-text: #dc2626;
+  --amber-bg: #fffbeb;
+  --amber-text: #b45309;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.025);
+  --shadow-modal: 0 20px 50px rgba(15, 23, 42, 0.18);
+  --control-h: 40px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg-page);
+  color: var(--text-main);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.text-red { color: var(--red-text); font-weight: 700; }
+.text-muted { color: var(--text-muted); }
+.text-center { text-align: center !important; }
+.num, .text-right {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.75px;
+  color: #475569;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
