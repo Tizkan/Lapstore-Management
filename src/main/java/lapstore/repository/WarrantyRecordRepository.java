@@ -24,11 +24,11 @@ public interface WarrantyRecordRepository extends JpaRepository<WarrantyRecord, 
         JOIN FETCH ii.invoice inv
         JOIN FETCH inv.customer c
         JOIN FETCH ii.product p
-        WHERE LOWER(inv.invoiceCode) LIKE LOWER(CONCAT('%', :q, '%'))
-           OR LOWER(c.fullName) LIKE LOWER(CONCAT('%', :q, '%'))
-           OR c.phone LIKE CONCAT('%', :q, '%')
-           OR LOWER(p.code) LIKE LOWER(CONCAT('%', :q, '%'))
-           OR LOWER(p.name) LIKE LOWER(CONCAT('%', :q, '%'))
+        WHERE LOWER(inv.invoiceCode) LIKE LOWER(CONCAT('%', :q, '%')) ESCAPE '!'
+           OR LOWER(c.fullName) LIKE LOWER(CONCAT('%', :q, '%')) ESCAPE '!'
+           OR c.phone LIKE CONCAT('%', :q, '%') ESCAPE '!'
+           OR LOWER(p.code) LIKE LOWER(CONCAT('%', :q, '%')) ESCAPE '!'
+           OR LOWER(p.name) LIKE LOWER(CONCAT('%', :q, '%')) ESCAPE '!'
         ORDER BY inv.soldAt DESC, w.id DESC
         """)
     List<WarrantyRecord> searchDetailed(@Param("q") String query);

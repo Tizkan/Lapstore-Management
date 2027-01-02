@@ -41,8 +41,8 @@ function addSpecRow(key, value) {
   div.style.gap = '8px';
   div.style.alignItems = 'center';
   div.innerHTML = `
-    <input type="text" name="specKeys" class="form-control" value="${key}" placeholder="Tên thông số">
-    <input type="text" name="specValues" class="form-control" value="${value}" placeholder="Giá trị">
+    <input type="text" name="specKeys" class="form-control" maxlength="50" value="${key}" placeholder="Tên thông số">
+    <input type="text" name="specValues" class="form-control" maxlength="100" value="${value}" placeholder="Giá trị">
     <button type="button" class="action-btn action-danger" onclick="this.parentElement.remove()">Xóa</button>
   `;
   wrap.appendChild(div);

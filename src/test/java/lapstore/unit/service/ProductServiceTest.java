@@ -230,4 +230,24 @@ class ProductServiceTest {
         verify(inventoryRepo, never()).delete(any());
         verify(productRepo).delete(p);
     }
+
+    @Test
+    void create_shouldRejectOverlongCodeNameOrSpecifications() {
+        Manufacturer m = new Manufacturer("Kingston", "");
+        assertThatThrownBy(() -> productService.create("C".repeat(51), "RAM", ProductCategory.RAM, 1L,
+            new BigDecimal("500000"), 12, 5, null, null))
+            .isInstanceOf(BusinessException.class).hasMessageContaining("50 ký tự");
+        assertThatThrownBy(() -> productService.create("SP-1", "N".repeat(151), ProductCategory.RAM, 1L,
+            new BigDecimal("500000"), 12, 5, null, null))
+            .isInstanceOf(BusinessException.class).hasMessageContaining("150 ký tự");
+
+        when(productRepo.existsByCodeIgnoreCase("SP-LONG")).thenReturn(false);
+        when(mfgRepo.findById(1L)).thenReturn(Optional.of(m));
+        assertThatThrownBy(() -> productService.create("SP-LONG", "RAM", ProductCategory.RAM, 1L,
+            new BigDecimal("500000"), 12, 5, List.of("K".repeat(51)), List.of("Val")))
+            .isInstanceOf(BusinessException.class).hasMessageContaining("50 ký tự");
+        assertThatThrownBy(() -> productService.create("SP-LONG", "RAM", ProductCategory.RAM, 1L,
+            new BigDecimal("500000"), 12, 5, List.of("Key"), List.of("V".repeat(101))))
+            .isInstanceOf(BusinessException.class).hasMessageContaining("100 ký tự");
+    }
 }

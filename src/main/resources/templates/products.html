@@ -104,11 +104,11 @@
         <div class="form-grid-2">
           <div class="form-group" th:if="${editProduct == null}">
             <label class="form-label">Mã sản phẩm</label>
-            <input type="text" name="code" class="form-control" placeholder="VD: SP-009" required>
+            <input type="text" name="code" class="form-control" maxlength="50" placeholder="VD: SP-009" required>
           </div>
           <div class="form-group" th:style="${editProduct != null} ? 'grid-column:1 / -1;' : ''">
             <label class="form-label">Tên sản phẩm</label>
-            <input type="text" name="name" class="form-control"
+            <input type="text" name="name" class="form-control" maxlength="150"
                    th:value="${editProduct != null ? editProduct.name : ''}" placeholder="VD: RAM Kingston Fury 16GB" required>
           </div>
           <div class="form-group">
@@ -156,8 +156,8 @@
           <div id="specContainer" style="display:flex;flex-direction:column;gap:8px;">
             <th:block th:if="${editProduct != null}">
               <div th:each="s : ${editProduct.specifications}" style="display:flex;gap:8px;align-items:center;">
-                <input type="text" name="specKeys" class="form-control" th:value="${s.specKey}" placeholder="Tên thông số">
-                <input type="text" name="specValues" class="form-control" th:value="${s.specValue}" placeholder="Giá trị">
+                <input type="text" name="specKeys" class="form-control" maxlength="50" th:value="${s.specKey}" placeholder="Tên thông số">
+                <input type="text" name="specValues" class="form-control" maxlength="100" th:value="${s.specValue}" placeholder="Giá trị">
                 <button type="button" class="action-btn action-danger" onclick="this.parentElement.remove()">Xóa</button>
               </div>
             </th:block>

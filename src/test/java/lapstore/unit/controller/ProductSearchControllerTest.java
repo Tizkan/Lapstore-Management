@@ -72,4 +72,27 @@ class ProductSearchControllerTest {
         assertThat((Map<String, String>) model.get("specFilters")).containsExactly(Map.entry("Chuẩn DDR", "DDR4"));
         assertThat((List<ProductSearchResult>) model.get("results")).hasSize(1);
     }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void searchPage_shouldIgnoreStaleSpecFiltersBelongingToAnotherCategory() {
+        Manufacturer mfg = new Manufacturer("Samsung", "");
+        ReflectionTestUtils.setField(mfg, "id", 2L);
+        Product ssd = new Product("SP-005", "SSD Samsung 980", ProductCategory.STORAGE, new BigDecimal("1350000"), 60, mfg);
+        ReflectionTestUtils.setField(ssd, "id", 5L);
+        ssd.addSpecification("Dung lượng", "512GB");
+
+        when(mfgRepo.findAllByOrderByNameAsc()).thenReturn(List.of(mfg));
+        when(productRepo.findByActiveTrueAndCategoryOrderByCodeAsc(ProductCategory.STORAGE)).thenReturn(List.of(ssd));
+        when(inventoryRepo.findAllWithProductOrderByCode()).thenReturn(List.of(new InventoryItem(ssd, 4, 5)));
+
+        MockHttpServletRequest req = new MockHttpServletRequest();
+        req.addParameter("spec_Chuẩn DDR", "DDR4");
+
+        ExtendedModelMap model = new ExtendedModelMap();
+        controller.searchPage(ProductCategory.STORAGE, null, null, req, model);
+
+        assertThat((Map<String, String>) model.get("specFilters")).isEmpty();
+        assertThat((List<ProductSearchResult>) model.get("results")).hasSize(1);
+    }
 }

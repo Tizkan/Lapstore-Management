@@ -45,6 +45,9 @@ public class InventoryItem {
         if (qty <= 0) {
             throw new IllegalArgumentException("Số lượng nhập phải là số nguyên dương.");
         }
+        if ((long) this.quantityOnHand + qty > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException("Số lượng nhập vượt quá giới hạn tồn kho cho phép.");
+        }
         this.quantityOnHand += qty;
         this.updatedAt = LocalDateTime.now();
     }

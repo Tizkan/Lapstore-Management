@@ -20,14 +20,17 @@
 
     <div class="alert alert-error" th:if="${param.error}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-      <span>Tên đăng nhập hoặc mật khẩu không đúng, hoặc tài khoản đã bị khóa.</span>
+      <span th:if="${param.error[0] == 'empty'}">Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.</span>
+      <span th:if="${param.error[0] == 'locked'}">Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.</span>
+      <span th:if="${param.error[0] != 'empty' && param.error[0] != 'locked'}">Tên đăng nhập hoặc mật khẩu không đúng, hoặc tài khoản đã bị khóa.</span>
     </div>
+    <div id="loginClientError" class="alert alert-error" style="display:none;"></div>
     <div class="alert alert-success" th:if="${param.logout}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
       <span>Bạn đã đăng xuất khỏi hệ thống.</span>
     </div>
 
-    <form th:action="@{/login}" method="post" style="display:flex;flex-direction:column;gap:16px;">
+    <form th:action="@{/login}" method="post" onsubmit="return validateLoginForm()" style="display:flex;flex-direction:column;gap:16px;">
       <div class="form-group">
         <label class="form-label" for="username">Tên đăng nhập</label>
         <div class="input-icon-wrap">

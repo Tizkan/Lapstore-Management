@@ -40,8 +40,8 @@ class ReportServiceTest {
 
     @Test
     void getSalesReport_shouldReturnZeroTotalsWhenNoInvoicesInPeriod() {
-        LocalDate from = LocalDate.of(2026, 12, 1);
-        LocalDate to = LocalDate.of(2026, 12, 31);
+        LocalDate to = LocalDate.now();
+        LocalDate from = to.minusDays(30);
         when(invoiceRepo.findBySoldAtRange(from.atStartOfDay(), to.plusDays(1).atStartOfDay())).thenReturn(List.of());
 
         RevenueSummary summary = reportService.getSalesReport(from, to);
@@ -51,7 +51,7 @@ class ReportServiceTest {
         assertThat(summary.totalRevenue()).isEqualByComparingTo("0");
         assertThat(summary.topProducts()).isEmpty();
         assertThat(summary.topBrands()).isEmpty();
-        verify(invoiceRepo).findBySoldAtRange(LocalDateTime.of(2026, 12, 1, 0, 0), LocalDateTime.of(2027, 1, 1, 0, 0));
+        verify(invoiceRepo).findBySoldAtRange(from.atStartOfDay(), to.plusDays(1).atStartOfDay());
     }
 
     @Test
@@ -72,7 +72,8 @@ class ReportServiceTest {
 
         when(invoiceRepo.findBySoldAtRange(any(), any())).thenReturn(List.of(inv1, inv2));
 
-        RevenueSummary summary = reportService.getSalesReport(LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31));
+        LocalDate today = LocalDate.now();
+        RevenueSummary summary = reportService.getSalesReport(today.minusDays(30), today);
 
         assertThat(summary.invoiceCount()).isEqualTo(2);
         assertThat(summary.totalUnitsSold()).isEqualTo(4);
@@ -90,13 +91,16 @@ class ReportServiceTest {
     }
 
     @Test
-    void getSalesReport_shouldRejectNullOrReversedDateRange() {
-        assertThatThrownBy(() -> reportService.getSalesReport(null, LocalDate.of(2026, 12, 31)))
+    void getSalesReport_shouldRejectNullReversedOrFutureDateRange() {
+        LocalDate today = LocalDate.now();
+        assertThatThrownBy(() -> reportService.getSalesReport(null, today))
             .isInstanceOf(BusinessException.class).hasMessageContaining("Từ ngày");
-        assertThatThrownBy(() -> reportService.getSalesReport(LocalDate.of(2026, 12, 1), null))
+        assertThatThrownBy(() -> reportService.getSalesReport(today.minusDays(5), null))
             .isInstanceOf(BusinessException.class).hasMessageContaining("Đến ngày");
-        assertThatThrownBy(() -> reportService.getSalesReport(LocalDate.of(2026, 12, 20), LocalDate.of(2026, 12, 1)))
+        assertThatThrownBy(() -> reportService.getSalesReport(today, today.minusDays(5)))
             .isInstanceOf(BusinessException.class).hasMessageContaining("Ngày bắt đầu");
+        assertThatThrownBy(() -> reportService.getSalesReport(today.minusDays(5), today.plusDays(1)))
+            .isInstanceOf(BusinessException.class).hasMessageContaining("ngày hiện tại");
     }
 
     @Test

@@ -33,8 +33,8 @@ public class SampleInventorySeeder {
         inventoryRepo.save(new InventoryItem(products.get("SP-008"), 9, 4));
 
         ImportReceipt rec = new ImportReceipt("PN0001", LocalDateTime.now().minusDays(10), "Nhập lô hàng tháng 12", admin);
-        rec.addItem(products.get("SP-001"), 20, new BigDecimal("700000"));
-        rec.addItem(products.get("SP-005"), 10, new BigDecimal("1020000"));
+        rec.addItem(products.get("SP-001"), 14, new BigDecimal("700000"));
+        rec.addItem(products.get("SP-005"), 5, new BigDecimal("1020000"));
         importRepo.save(rec);
     }
 }

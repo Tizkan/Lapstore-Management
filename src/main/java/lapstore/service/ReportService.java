@@ -36,6 +36,9 @@ public class ReportService {
         if (fromDate.isAfter(toDate)) {
             throw new BusinessException("Ngày bắt đầu không được sau ngày kết thúc.");
         }
+        if (toDate.isAfter(LocalDate.now())) {
+            throw new BusinessException("Ngày kết thúc không được vượt quá ngày hiện tại.");
+        }
         LocalDateTime start = fromDate.atStartOfDay();
         LocalDateTime endExclusive = toDate.plusDays(1).atStartOfDay();
         List<Invoice> invoices = invoiceRepo.findBySoldAtRange(start, endExclusive);

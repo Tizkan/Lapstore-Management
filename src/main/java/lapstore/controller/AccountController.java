@@ -31,7 +31,11 @@ public class AccountController {
         model.addAttribute("accounts", accountService.findAll());
         model.addAttribute("roles", Role.values());
         if (editId != null) {
-            model.addAttribute("editAccount", accountService.findById(editId));
+            try {
+                model.addAttribute("editAccount", accountService.findById(editId));
+            } catch (BusinessException ex) {
+                model.addAttribute("errorMessage", ex.getMessage());
+            }
         }
         return "accounts";
     }
@@ -56,9 +60,11 @@ public class AccountController {
                          @RequestParam String fullName,
                          @RequestParam Role role,
                          @RequestParam(required = false) String newPassword,
+                         Authentication authentication,
                          RedirectAttributes ra) {
         try {
-            accountService.updateAccount(id, fullName, role, newPassword);
+            String currentUsername = authentication != null ? authentication.getName() : null;
+            accountService.updateAccount(id, fullName, role, newPassword, currentUsername);
             ra.addFlashAttribute("successMessage", "Đã cập nhật thông tin tài khoản.");
         } catch (BusinessException ex) {
             ra.addFlashAttribute("errorMessage", ex.getMessage());

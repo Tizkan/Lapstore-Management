@@ -35,7 +35,13 @@ public class WarrantyService {
         LocalDate today = LocalDate.now();
         List<WarrantyRecord> records = (query == null || query.isBlank())
             ? warrantyRepo.findAllDetailed()
-            : warrantyRepo.searchDetailed(query.trim());
+            : warrantyRepo.searchDetailed(escapeLikePattern(query.trim()));
         return records.stream().map(w -> WarrantyView.from(w, today)).toList();
+    }
+
+    private String escapeLikePattern(String raw) {
+        return raw.replace("!", "!!")
+            .replace("%", "!%")
+            .replace("_", "!_");
     }
 }

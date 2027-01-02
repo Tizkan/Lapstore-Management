@@ -67,12 +67,12 @@
                   method="post" style="display:flex;flex-direction:column;gap:14px;">
               <div class="form-group">
                 <label class="form-label">Tên hãng</label>
-                <input type="text" name="name" class="form-control"
+                <input type="text" name="name" class="form-control" maxlength="100"
                        th:value="${editManufacturer != null ? editManufacturer.name : ''}" placeholder="VD: Kingston" required>
               </div>
               <div class="form-group">
                 <label class="form-label">Mô tả</label>
-                <input type="text" name="description" class="form-control"
+                <input type="text" name="description" class="form-control" maxlength="255"
                        th:value="${editManufacturer != null ? editManufacturer.description : ''}" placeholder="VD: Hãng RAM và ổ cứng SSD">
               </div>
               <div class="form-actions">
