@@ -1,0 +1,64 @@
+/* Data Tables, Badges, Tags & Empty State */
+.table-wrap { overflow-x: auto; }
+table.data-table { width: 100%; border-collapse: collapse; }
+table.data-table th {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 12.5px;
+  text-align: left;
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+table.data-table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+}
+table.data-table tbody tr { transition: background 0.12s ease; }
+table.data-table tbody tr:hover { background: #f8fafc; }
+table.data-table tbody tr.row-clickable { cursor: pointer; }
+table.data-table tbody tr:last-child td { border-bottom: none; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.badge-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.badge-solid-green { background: var(--emerald); color: #ffffff; }
+.badge-mint { background: var(--mint-bg); color: var(--mint-text); }
+.badge-red { background: var(--red-bg); color: var(--red-text); border: 1px solid var(--red-border); }
+.badge-navy { background: #0f172a; color: #ffffff; font-size: 11.5px; letter-spacing: 0.03em; padding: 4px 12px; }
+.badge-blue { background: var(--brand-soft); color: #0369a1; border: 1px solid #bae6fd; font-size: 11.5px; padding: 4px 12px; }
+.spec-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+.badge-tag {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.badge-tag-accent {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.empty-state { text-align: center; padding: 36px 20px; color: var(--text-muted); }
+.empty-state svg { width: 36px; height: 36px; color: #cbd5e1; margin-bottom: 8px; }
