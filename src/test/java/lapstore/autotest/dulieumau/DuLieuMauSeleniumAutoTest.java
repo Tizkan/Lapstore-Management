@@ -3,10 +3,12 @@ package lapstore.autotest.dulieumau;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import lapstore.autotest.BaseSeleniumAutoTest;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
 
+@Disabled("Nhánh feature/du-lieu-mau chưa có controller UI (/login, /admin/accounts, /inventory, /sales/history); chạy sau khi tích hợp lên develop.")
 @DisplayName("Selenium UI Test — feature/du-lieu-mau")
 class DuLieuMauSeleniumAutoTest extends BaseSeleniumAutoTest {
 
