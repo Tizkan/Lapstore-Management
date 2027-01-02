@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tồn kho &amp; Nhập hàng — Lapstore</title>
+  <link rel="stylesheet" th:href="@{/css/lapstore.css}">
+</head>
+<body>
+<div class="app-shell">
+  <div th:replace="~{fragments/layout :: sidebar(${activeMenu})}"></div>
+  <div class="main-wrap">
+    <div th:replace="~{fragments/layout :: topbar}"></div>
+    <main class="page-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Tồn kho &amp; Nhập hàng</h1>
+          <p class="page-desc">Theo dõi số lượng hiện có, cảnh báo sản phẩm dưới ngưỡng và lập phiếu nhập kho</p>
+        </div>
+      </div>
+      <div th:replace="~{fragments/layout :: alerts}"></div>
+
+      <div class="tabs">
+        <a class="tab-link" th:classappend="${activeTab != 'import'} ? ' active'" th:href="@{/inventory(tab='stock')}">Danh sách tồn kho</a>
+        <a class="tab-link" sec:authorize="hasRole('ADMIN')" th:classappend="${activeTab == 'import'} ? ' active'" th:href="@{/inventory(tab='import')}">Lịch sử phiếu nhập (Admin)</a>
+      </div>
+
+      <!-- Admin gets 2-column split (stock table + import form); Sales Staff gets clean full-width stock table -->
+      <div th:if="${activeTab != 'import'}"
+           th:class="${#authorization.expression('hasRole(''ADMIN'')')} ? 'split-2' : ''">
+        <div class="card">
+          <div class="card-header">
+            <span>Danh sách tồn kho hiện tại</span>
+            <div class="input-icon-wrap" style="width:230px;">
+              <span class="input-icon-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+              </span>
+              <input id="stockFilter" type="text" class="form-control has-left" style="height:34px;font-size:13px;"
+                     placeholder="Lọc nhanh tên / mã..." oninput="filterStockTable()">
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="stockTable">
+              <thead>
+                <tr>
+                  <th>Sản phẩm</th>
+                  <th>Hãng / Loại</th>
+                  <th class="text-right">Tồn / Ngưỡng</th>
+                  <th class="text-center">Trạng thái</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="item : ${stockList}" class="row-clickable"
+                    th:data-pid="${item.product.id}"
+                    onclick="selectImportProduct(this.dataset.pid)"
+                    title="Nhấn để chọn nhanh sản phẩm nhập hàng">
+                  <td>
+                    <div style="font-weight:600;" th:text="${item.product.name}"></div>
+                    <div class="mono" style="font-size:12px;" th:text="${item.product.code}"></div>
+                  </td>
+                  <td style="white-space:nowrap;">
+                    <div style="font-weight:500;" th:text="${item.product.manufacturer.name}"></div>
+                    <div class="text-muted" style="font-size:12px;" th:text="${item.product.category.label}"></div>
+                  </td>
+                  <td class="num">
+                    <span th:classappend="${item.lowStock} ? 'text-red'" style="font-weight:700;" th:text="${item.quantityOnHand}"></span>
+                    <span class="text-muted" th:text="${' / ' + item.lowStockThreshold}"></span>
+                  </td>
+                  <td class="text-center">
+                    <span class="badge badge-red" th:if="${item.lowStock}">Sắp hết hàng</span>
+                    <span class="badge badge-solid-green" th:unless="${item.lowStock}">Đủ hàng</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" sec:authorize="hasRole('ADMIN')" style="position:sticky;top:84px;">
+          <div class="card-header">
+            <span>Lập phiếu nhập hàng</span>
+            <span class="badge badge-blue">Admin</span>
+          </div>
+          <div class="card-body">
+            <form th:action="@{/admin/imports}" method="post" style="display:flex;flex-direction:column;gap:14px;">
+              <div class="form-group">
+                <label class="form-label">Chọn sản phẩm</label>
+                <select id="importProductSelect" name="productId" class="form-control" required>
+                  <option th:each="p : ${products}" th:value="${p.id}" th:text="${p.code + ' — ' + p.name}"></option>
+                </select>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label">Số lượng nhập</label>
+                  <input type="number" name="quantity" class="form-control" min="1" value="10" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Giá nhập (VNĐ)</label>
+                  <input type="number" name="unitCost" class="form-control" min="0" step="1000" value="700000" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Ghi chú</label>
+                <input type="text" name="note" class="form-control" placeholder="VD: Nhập bổ sung lô mới">
+              </div>
+              <button type="submit" class="btn-primary" style="width:100%;">Lưu phiếu nhập</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div th:if="${activeTab == 'import'}" class="card" sec:authorize="hasRole('ADMIN')">
+        <div class="card-header">Lịch sử các phiếu nhập hàng</div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Mã phiếu</th>
+                <th>Ngày nhập</th>
+                <th>Người lập</th>
+                <th>Chi tiết sản phẩm</th>
+                <th>Ghi chú</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="rec : ${importHistory}">
+                <td class="mono" style="font-weight:700;" th:text="${rec.receiptCode}"></td>
+                <td class="mono" th:text="${#temporals.format(rec.importedAt, 'dd/MM/yyyy HH:mm')}"></td>
+                <td style="font-weight:500;" th:text="${rec.createdBy.fullName}"></td>
+                <td>
+                  <div th:each="it : ${rec.items}" style="margin-bottom:3px;"
+                       th:text="${it.product.code + ' — ' + it.product.name + ' (SL: ' + it.quantity + ', Giá: ' + #numbers.formatDecimal(it.unitCost, 0, 'POINT', 0, 'COMMA') + ' VNĐ)'}"></div>
+                </td>
+                <td class="text-muted" th:text="${rec.note}"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script th:src="@{/js/inventory.js}"></script>
+</body>
+</html>
