@@ -86,14 +86,14 @@
             <artifactId>spring-security-test</artifactId>
             <scope>test</scope>
         </dependency>
-
-        <!-- Selenium Auto Test -->
+<!-- Selenium Auto Test -->
         <dependency>
             <groupId>org.seleniumhq.selenium</groupId>
             <artifactId>selenium-java</artifactId>
-            <version>4.25.0</version>
+            <version>4.27.0</version>
             <scope>test</scope>
         </dependency>
+            
     </dependencies>
 
     <build>
