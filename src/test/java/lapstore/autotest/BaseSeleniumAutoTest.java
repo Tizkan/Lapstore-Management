@@ -41,8 +41,13 @@ public abstract class BaseSeleniumAutoTest {
             "profile.password_manager_enabled", false,
             "profile.password_manager_leak_detection", false
         ));
-        if (Boolean.parseBoolean(System.getProperty("selenium.headless", "false"))) {
+        boolean headless = Boolean.parseBoolean(System.getProperty("selenium.headless", "false"))
+                || "true".equalsIgnoreCase(System.getenv("CI"));
+        if (headless) {
             options.addArguments("--headless=new");
+            options.addArguments("--no-sandbox");
+            options.addArguments("--disable-dev-shm-usage");
+            options.addArguments("--disable-gpu");
         }
         this.driver = new ChromeDriver(options);
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
