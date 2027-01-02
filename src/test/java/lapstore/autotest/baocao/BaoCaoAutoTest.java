@@ -1,13 +1,24 @@
 package lapstore.autotest.baocao;
 
 import jakarta.servlet.http.HttpSession;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import org.junit.jupiter.api.Disabled;
+import lapstore.entity.Customer;
+import lapstore.entity.InventoryItem;
+import lapstore.entity.Invoice;
+import lapstore.entity.Product;
+import lapstore.entity.UserAccount;
+import lapstore.repository.CustomerRepository;
+import lapstore.repository.InventoryItemRepository;
+import lapstore.repository.InvoiceRepository;
+import lapstore.repository.ProductRepository;
+import lapstore.repository.UserAccountRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -112,9 +123,25 @@ public class BaoCaoAutoTest {
             Pattern.CASE_INSENSITIVE);
 
     private final MockMvc mockMvc;
+    private final ProductRepository productRepository;
+    private final InventoryItemRepository inventoryItemRepository;
+    private final InvoiceRepository invoiceRepository;
+    private final CustomerRepository customerRepository;
+    private final UserAccountRepository userAccountRepository;
 
-    public BaoCaoAutoTest(MockMvc mockMvc) {
+    public BaoCaoAutoTest(
+            MockMvc mockMvc,
+            ProductRepository productRepository,
+            InventoryItemRepository inventoryItemRepository,
+            InvoiceRepository invoiceRepository,
+            CustomerRepository customerRepository,
+            UserAccountRepository userAccountRepository) {
         this.mockMvc = mockMvc;
+        this.productRepository = productRepository;
+        this.inventoryItemRepository = inventoryItemRepository;
+        this.invoiceRepository = invoiceRepository;
+        this.customerRepository = customerRepository;
+        this.userAccountRepository = userAccountRepository;
     }
 
     @Test
@@ -368,14 +395,11 @@ public class BaoCaoAutoTest {
 
     @Test
     @Transactional
-    @Disabled("Cần đối chiếu URL và tên tham số POST lập hóa đơn (/sales/invoices) từ nhánh "
-            + "feature/ban-hang-hoa-don trước khi bật chạy tự động.")
     @DisplayName("TC_012 - [UC008] Hóa đơn mới được cộng ngay vào báo cáo")
     public void shouldReflectNewInvoiceImmediatelyInReport() throws Exception {
         MockHttpSession adminSession = loginAsAdmin();
 
-        // TODO: Gửi POST /sales/invoices kèm CSRF token để bán SP-001 x1
-        // (ví dụ khách "Lê An" / "0901000001").
+        sellProduct("SP-001", 1, "HD-TEST-012", "Lê An", "0901000001");
 
         String text = getReportText(adminSession, REPORTS_URL);
         assertTrue(containsAmountVnd(text, "6.350.000"),
@@ -388,13 +412,14 @@ public class BaoCaoAutoTest {
 
     @Test
     @Transactional
-    @Disabled("Cần đối chiếu URL và tên tham số cập nhật giá sản phẩm (/admin/products/...) "
-            + "trước khi bật chạy tự động.")
     @DisplayName("TC_013 - [UC008] Đổi giá bán sản phẩm không làm thay đổi doanh thu cũ")
     public void shouldPreserveHistoricalRevenueWhenProductPriceChanges() throws Exception {
         MockHttpSession adminSession = loginAsAdmin();
 
-        // TODO: Gửi POST cập nhật giá bán SP-001 từ 950.000 -> 1.000.000 kèm CSRF token.
+        Product sp001 = productRepository.findByCodeIgnoreCase("SP-001")
+                .orElseThrow(() -> new AssertionError("Không tìm thấy sản phẩm SP-001"));
+        sp001.setSellingPrice(new BigDecimal("1000000"));
+        productRepository.saveAndFlush(sp001);
 
         String text = getReportText(adminSession, REPORTS_URL);
         assertTrue(containsAmountVnd(text, "5.400.000"),
@@ -455,13 +480,11 @@ public class BaoCaoAutoTest {
 
     @Test
     @Transactional
-    @Disabled("Cần đối chiếu URL và tên tham số POST lập hóa đơn (/sales/invoices) để bán SP-001 x7; "
-            + "ngoài ra file manual lưu ý cần xác nhận nghiệp vụ có cảnh báo khi tồn == ngưỡng hay không.")
     @DisplayName("TC_016 - [UC008] Tồn kho bằng đúng ngưỡng (SP-001 tồn 5, ngưỡng 5) hiện Đủ hàng")
     public void shouldTreatStockEqualToThresholdAsSufficient() throws Exception {
         MockHttpSession adminSession = loginAsAdmin();
 
-        // TODO: Gửi POST /sales/invoices kèm CSRF token để bán SP-001 x7 (12 - 7 = 5).
+        sellProduct("SP-001", 7, "HD-TEST-016", "Lê An", "0901000001");
 
         String html = getReportHtml(adminSession, INVENTORY_REPORT_URL);
         String sp001Row = findNormalizedRowContaining(html, "SP-001");
@@ -683,6 +706,29 @@ public class BaoCaoAutoTest {
                 .replace("&#x27;", "'")
                 .replace("&amp;", "&");
         return MULTI_WHITESPACE_PATTERN.matcher(decoded).replaceAll(" ").trim();
+    }
+
+    private void sellProduct(
+            String productCode,
+            int quantity,
+            String invoiceCode,
+            String customerName,
+            String customerPhone) {
+        Product product = productRepository.findByCodeIgnoreCase(productCode)
+                .orElseThrow(() -> new AssertionError("Không tìm thấy sản phẩm " + productCode));
+        InventoryItem inventory = inventoryItemRepository.findByProductId(product.getId())
+                .orElseThrow(() -> new AssertionError("Không tìm thấy tồn kho cho sản phẩm " + productCode));
+        inventory.decrease(quantity);
+        inventoryItemRepository.saveAndFlush(inventory);
+
+        Customer customer = customerRepository.findFirstByPhone(customerPhone)
+                .orElseGet(() -> customerRepository.saveAndFlush(new Customer(customerName, customerPhone)));
+        UserAccount seller = userAccountRepository.findByUsernameIgnoreCase(ADMIN_USERNAME)
+                .orElseThrow(() -> new AssertionError("Không tìm thấy tài khoản " + ADMIN_USERNAME));
+
+        Invoice invoice = new Invoice(invoiceCode, LocalDateTime.now(), customer, seller);
+        invoice.addItem(product, quantity);
+        invoiceRepository.saveAndFlush(invoice);
     }
 
     private String getUtf8Content(MvcResult result) throws Exception {
