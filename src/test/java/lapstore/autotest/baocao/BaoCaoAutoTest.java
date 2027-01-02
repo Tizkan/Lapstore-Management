@@ -107,7 +107,7 @@ public class BaoCaoAutoTest {
             "(?:width\\s*:\\s*50(?:\\.0+)?\\s*%|aria-valuenow\\s*=\\s*[\"']50(?:\\.0+)?[\"'])",
             Pattern.CASE_INSENSITIVE);
     private static final Pattern RED_WARNING_STYLE_PATTERN = Pattern.compile(
-            "(?:text-danger|bg-danger|border-danger|table-danger|badge-danger"
+            "(?:text-danger|bg-danger|border-danger|table-danger|badge-danger|text-red|badge-red"
                     + "|color\\s*:\\s*(?:red|#dc3545|#d9534f|#c82333))",
             Pattern.CASE_INSENSITIVE);
 
